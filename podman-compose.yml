@@ -1,0 +1,64 @@
+# ==============================================================================
+# JullAssist v1.0.0 — Orquestación Multicontenedor Nativa para Podman Rootless
+# Modelos IA: IBM (Granite 3.3 8B + Embedding R2 + Guardian 6D) + Microsoft (Phi-4)
+# Corpus Fuente: https://github.com/julljoll/JullBrain.git (../JullBrain/RAG)
+# Uso: podman compose -f podman-compose.yml up -d --build
+# ==============================================================================
+version: "3.9"
+
+services:
+  jullassist-core:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/jullassist-dual-rag:1.0.0
+    container_name: jullassist-core
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "8090:8090"
+    environment:
+      - JULLASSIST_ENV=podman
+      - JULLASSIST_PORT=8090
+      - JULLBRAIN_RAG_PATH=/app/RAG
+      - JULLASSIST_MODEL_VAULT=/app/RAG/modelos_ia
+      - OLLAMA_HOST=http://jullassist-ollama:11434
+      - IBM_LLM_MODEL=granite3.3:8b
+      - IBM_EMBEDDING_MODEL=ibm-granite/granite-embedding-311m-multilingual-r2
+      - IBM_GUARDIAN_MODEL=granite3.2-guardian:5b
+      - MICROSOFT_LLM_MODEL=phi4:14b
+      - DUAL_ORCHESTRATION_MODE=ibm_gen_ms_verifier
+      - HF_HOME=/app/RAG/modelos_ia/huggingface
+      - SENTENCE_TRANSFORMERS_HOME=/app/RAG/modelos_ia/granite_embeddings
+      - TORCH_HOME=/app/RAG/modelos_ia/torch
+      - HF_HUB_DISABLE_TELEMETRY=1
+      - DO_NOT_TRACK=1
+      - ANONYMIZED_TELEMETRY=False
+    volumes:
+      - ../JullBrain/RAG:/app/RAG:Z
+      - ./logs:/app/logs:Z
+    depends_on:
+      - jullassist-ollama
+    networks:
+      - jullassist_enclave
+
+  jullassist-ollama:
+    image: docker.io/ollama/ollama:latest
+    container_name: jullassist-ollama
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_MODELS=/models/ollama
+    volumes:
+      - ../JullBrain/RAG/modelos_ia/ollama:/models/ollama:Z
+    networks:
+      - jullassist_enclave
+
+networks:
+  jullassist_enclave:
+    driver: bridge
+

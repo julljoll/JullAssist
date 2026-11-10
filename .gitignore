@@ -1,0 +1,24 @@
+# Entornos virtuales y caché Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+docling_env/
+.pytest_cache/
+
+# Variables de entorno locales y registros forenses
+.env
+logs/*.jsonl
+audit_trail.jsonl
+
+# Modelos IA pesados (se sellan localmente con SHA-256 en RAG/modelos_ia)
+RAG/modelos_ia/**/*.bin
+RAG/modelos_ia/**/*.safetensors
+RAG/modelos_ia/**/*.gguf
+RAG/modelos_ia/**/*.onnx
+RAG/modelos_ia/**/*.pt
+RAG/modelos_ia/ollama/blobs/
+!RAG/modelos_ia/**/.gitkeep
+!RAG/modelos_ia/vault_manifest_sha256.json
+

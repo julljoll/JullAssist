@@ -1,0 +1,106 @@
+{
+  "project_name": "JullAssist — Asistente Jurídico RAG Dual (IBM + Microsoft)",
+  "version": "1.0.0",
+  "upstream_source": {
+    "repository": "https://github.com/julljoll/JullBrain.git",
+    "local_jullbrain_path": "../JullBrain",
+    "auto_sync_from_jullbrain": true
+  },
+  "ocr_activo": true,
+  "generar_chunks": true,
+  "min_article_chars": 50,
+  "quality_threshold_critical": 0.90,
+  "quality_threshold_warning": 0.95,
+  "rutas_rag": {
+    "nucleo_rag": "./RAG",
+    "jullbrain_rag_fallback": "../JullBrain/RAG",
+    "datos_brutos": "./RAG/datos_brutos",
+    "informacion_docling_rag": "./RAG/Informacion_docling_rag",
+    "normativas_chunks": "./RAG/normativas_chunks",
+    "modelos_ia": "./RAG/modelos_ia",
+    "notebooks_db": "./RAG/notebooks_db",
+    "lightrag_db": "./RAG/lightrag_db"
+  },
+  "modelos_ibm": {
+    "provider": "IBM",
+    "llm_model": "ibm-granite/granite-3.3-8b-instruct-GGUF",
+    "ollama_llm_tag": "granite3.3:8b",
+    "embedding_model": "ibm-granite/granite-embedding-311m-multilingual-r2",
+    "embedding_model_alt": "ibm-granite/granite-embedding-english-r2",
+    "embedding_dim": 768,
+    "embedding_backend": "sentence-transformers",
+    "embedding_batch_size": 32,
+    "embedding_device": "cpu",
+    "embedding_cache_dir": "./RAG/modelos_ia/granite_embeddings",
+    "guardian_enabled": true,
+    "guardian_model": "ibm-granite/granite-guardian-3.2-5b",
+    "ollama_guardian_tag": "granite3.2-guardian:5b",
+    "guardian_confidence_threshold": 0.85,
+    "temperature": 0.0,
+    "top_p": 0.05,
+    "top_k": 20,
+    "repeat_penalty": 1.15,
+    "fixed_seed": 42,
+    "context_window": 128000
+  },
+  "modelos_microsoft": {
+    "provider": "Microsoft",
+    "reasoning_llm_model": "microsoft/phi-4",
+    "ollama_phi4_tag": "phi4:14b",
+    "ollama_phi_mini_tag": "phi4-mini:3.8b",
+    "verifier_role": "stanford_reglab_semantic_judge",
+    "contradiction_analyzer": true,
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "temperature": 0.0,
+    "top_p": 0.05,
+    "top_k": 20,
+    "repeat_penalty": 1.10,
+    "fixed_seed": 42,
+    "context_window": 16384,
+    "vault_dir": "./RAG/modelos_ia/microsoft_phi"
+  },
+  "orquestacion_dual": {
+    "default_mode": "ibm_gen_ms_verifier",
+    "available_modes": [
+      "ibm_gen_ms_verifier",
+      "ms_gen_ibm_guardian",
+      "dual_consensus_ibm_ms"
+    ],
+    "stanford_reglab_verification": true,
+    "mandatory_abstention": true,
+    "human_validation_watermark": "BORRADOR — Requiere validación humana explícita (Res. CNJ 332/2020)"
+  },
+  "busqueda_hibrida": {
+    "bm25_enabled": true,
+    "vector_knn_enabled": true,
+    "rrf_k": 60,
+    "top_k_candidates": 20,
+    "top_k_context": 5,
+    "article_exact_match_boost": 2.0,
+    "gaceta_match_boost": 1.5
+  },
+  "ciberseguridad_ibm": {
+    "air_gapped_local_models": true,
+    "zero_telemetry": true,
+    "trust_remote_code": false,
+    "verify_model_sha256": true,
+    "hmac_sha256_audit_chain": true,
+    "pii_detection_enabled": true,
+    "hap_guard_enabled": true,
+    "prompt_injection_guard": true,
+    "strict_pdf_magic_bytes": true
+  },
+  "podman_profile": {
+    "runtime": "podman",
+    "rootless": true,
+    "security_opt": "no-new-privileges:true",
+    "userns": "keep-id",
+    "app_port": 8090,
+    "ollama_port": 11434,
+    "embedding_device": "cpu",
+    "embedding_batch_size": 32,
+    "modelos_mount": "/app/RAG/modelos_ia",
+    "rag_mount": "/app/RAG"
+  }
+}
+
