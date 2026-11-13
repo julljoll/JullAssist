@@ -1,0 +1,84 @@
+---
+// Sidebar.astro — Menú lateral retráctil estilo ChatGPT / Claude para JullAssist
+---
+
+<aside class="sidebar" id="app-sidebar">
+  <div class="sidebar-header">
+    <a href="/" class="brand-badge">
+      <div class="brand-icon">⚖️</div>
+      <div class="brand-text">
+        <h1>JullAssist <span class="brand-ver">v1.0</span></h1>
+        <p>Motor Dual IBM Granite + MS Phi-4</p>
+      </div>
+    </a>
+  </div>
+
+  <button class="new-chat-btn" id="btn-new-chat" title="Comenzar una nueva consulta jurídica (Ctrl+N)">
+    <span>+ Nueva Consulta</span>
+    <kbd style="font-size:0.68rem; background:rgba(255,255,255,0.06); padding:2px 5px; border-radius:4px; color:var(--text-muted);">Ctrl N</kbd>
+  </button>
+
+  <div class="sidebar-scroll">
+    <!-- Expedientes Jurídicos -->
+    <div class="nav-section">
+      <div class="nav-section-title">Expedientes Criptográficos</div>
+      <div id="notebook-list" style="display:flex; flex-direction:column; gap:0.25rem;">
+        <div class="notebook-item active" data-id="corpus_jullbrain">
+          <span>📁</span>
+          <span style="overflow:hidden; text-overflow:ellipsis;">Corpus JullBrain (Principal)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtro de Materia Jurídica -->
+    <div class="nav-section">
+      <div class="nav-section-title">Materia Jurídica (JullBrain)</div>
+      <select id="sidebar-category-select" class="form-select" style="font-size:0.8rem; padding:0.45rem 0.6rem;">
+        <option value="TODAS">Todas las Materias del Corpus</option>
+      </select>
+    </div>
+
+    <!-- Telemetría del Núcleo RAG/ JullBrain -->
+    <div class="nav-section">
+      <div class="nav-section-title">Núcleo JullBrain RAG</div>
+      <div class="jullbrain-card">
+        <div class="jullbrain-card-header">
+          <div class="status-indicator">
+            <span class="status-dot" id="jb-status-dot"></span>
+            <span id="jb-status-text">Conectando...</span>
+          </div>
+          <span style="font-size:0.7rem; color:var(--text-muted);" id="jb-version-text">RAG v0.2.0</span>
+        </div>
+
+        <div class="jullbrain-stat-grid">
+          <div class="stat-box">
+            <span>Docling MD</span>
+            <strong id="jb-stat-docs">--</strong>
+          </div>
+          <div class="stat-box">
+            <span>Chunks Activos</span>
+            <strong id="jb-stat-chunks">--</strong>
+          </div>
+        </div>
+
+        <button class="btn-reload-corpus" id="btn-reload-corpus" title="Fuerza la reindexación en caliente de RAG/normativas_chunks">
+          ↻ Recargar Corpus JullBrain
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-profile">
+      <div class="user-avatar" title="Operador Jurídico Autenticado">OJ</div>
+      <div>
+        <div style="font-weight:600; color:var(--text-main); font-size:0.8rem;">operador_juridico</div>
+        <div style="font-size:0.7rem; color:var(--text-muted);">Enclave Podman Rootless</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:0.35rem;">
+      <button class="btn-icon" id="btn-open-settings" title="Configuración de IA Dual y Parámetros">⚙️</button>
+    </div>
+  </div>
+</aside>

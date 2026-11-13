@@ -1,0 +1,35 @@
+---
+// TopBar.astro — Barra superior de control y estado de verificación Stanford RegLab
+---
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" id="btn-toggle-sidebar" aria-label="Alternar barra lateral">
+      ☰
+    </button>
+
+    <div class="model-pill-selector" id="model-pill" title="Click para cambiar modo de orquestación dual">
+      <span style="color:#78a9ff; font-size:0.9rem;">◆</span>
+      <span id="model-pill-title">IBM Granite 3.3 8B + MS Phi-4</span>
+      <span style="font-size:0.65rem; color:var(--text-muted);">▾</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <!-- Semáforo Stanford RegLab Dinámico -->
+    <div class="semaforo-indicator semaforo-VERDE" id="stanford-topbar-badge" title="Protocolo Anti-Alucinación Stanford RegLab (Skill 08)">
+      <span style="font-size:0.75rem;">🟢</span>
+      <span id="stanford-topbar-text">ANCLADO 100%</span>
+    </div>
+
+    <!-- Botón de Limpiar Conversación -->
+    <button class="btn-icon" id="btn-clear-chat" title="Limpiar hilo de consulta actual">
+      🗑️
+    </button>
+
+    <!-- Botón de Auditoría Forense HMAC -->
+    <button class="btn-icon" id="btn-open-audit" title="Ver Cadena de Custodia HMAC-SHA256 (ISO/IEC 27037)">
+      🔐
+    </button>
+  </div>
+</header>

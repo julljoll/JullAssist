@@ -106,6 +106,8 @@ class TestJullAssistDualRAG(unittest.TestCase):
         """Verifica que citar un chunk_id inexistente o artículo falso active el Semáforo ROJO."""
         fake_response = "Según el Artículo 9999 [chunk_falso_inexistente_123], esto está permitido."
         real_chunks = self.rag_engine.hybrid_search("abogado", top_k=2)
+        if not real_chunks:
+            real_chunks = [{"chunk_id": "chunk_abogado_01", "content": "El abogado debe ser probo.", "article": "1"}]
         ver = self.guardrail.verify_stanford_reglab_citations(
             response_text=fake_response,
             context_chunks=real_chunks,

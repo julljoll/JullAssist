@@ -20,7 +20,11 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Header, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
 from dual_ai_engine import default_dual_ai_engine
 from hybrid_rag_engine import (
@@ -49,11 +53,15 @@ app.add_middleware(
     allow_origins=[
         "http://127.0.0.1:8090",
         "http://localhost:8090",
+        "http://127.0.0.1:4321",
+        "http://localhost:4321",
+        "http://127.0.0.1:3000",
+        "http://localhost:3000",
         "http://127.0.0.1:8080",
         "http://localhost:8080",
     ],
     allow_credentials=True,
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -213,7 +221,11 @@ def inspect_model_vault():
     return seal_and_verify_model_vault(default_jullbrain_connector.modelos_ia_dir)
 
 
-# ─── INTERFAZ WEB NATIVA ZERO-TRUST (HTML5/CSS3 — SIN STREAMLIT) ───
+# ─── INTERFAZ WEB NATIVA ZERO-TRUST (ASTRO v5 — ESTILO CHATGPT) ───
+
+if (FRONTEND_DIST / "_astro").exists():
+    app.mount("/_astro", StaticFiles(directory=str(FRONTEND_DIST / "_astro")), name="astro_assets")
+
 
 @app.get("/")
 def serve_portal(accept: Optional[str] = Header(None)):
@@ -224,7 +236,11 @@ def serve_portal(accept: Optional[str] = Header(None)):
             "version": __version__,
             "upstream": "https://github.com/julljoll/JullBrain.git",
             "runtime": "Podman Rootless Enclave",
+            "frontend": "Astro v5 (ChatGPT Style)",
         }
+    dist_index = FRONTEND_DIST / "index.html"
+    if dist_index.exists():
+        return HTMLResponse(dist_index.read_text(encoding="utf-8"))
     return HTMLResponse(PORTAL_HTML)
 
 

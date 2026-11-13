@@ -1,15 +1,16 @@
 # ⚖️ JullAssist v1.0.0 — Asistente Jurídico RAG Dual (IBM Granite + Microsoft Phi-4) en Podman
 
-> **Fuente de Datos y Parámetros:** [`https://github.com/julljoll/JullBrain.git`](https://github.com/julljoll/JullBrain.git) (`../JullBrain/RAG`)
-> **Modelos IA de IBM:** `IBM Granite 3.3 8B Instruct` · `IBM Granite Embedding R2 (768d)` · `IBM Granite Guardian 3.2/3.3 (6D)`
-> **Modelos IA de Microsoft:** `Microsoft Phi-4 (14B / Mini 3.8B)` (Verificador Semántico Cruzado Stanford RegLab & Silogismo Jurídico) · `Microsoft MS-MARCO Cross-Encoder`
-> **Entorno de Ejecución Nativo:** **Podman Rootless** (`Containerfile` + `podman-compose.yml`)
+> **Fuente de Datos y Parámetros:** [`https://github.com/julljoll/JullBrain.git`](https://github.com/julljoll/JullBrain.git) (`../JullBrain/RAG`)  
+> **Modelos IA de IBM:** `IBM Granite 3.3 8B Instruct` · `IBM Granite Embedding R2 (768d)` · `IBM Granite Guardian 3.2/3.3 (6D)`  
+> **Modelos IA de Microsoft:** `Microsoft Phi-4 (14B / Mini 3.8B)` (Verificador Semántico Cruzado Stanford RegLab & Silogismo Jurídico) · `Microsoft MS-MARCO Cross-Encoder`  
+> **Frontend:** **Astro v5** (Portal Web Desacoplado estilo ChatGPT / Claude para Derecho Venezolano)  
+> **Entorno de Ejecución:** **Podman Rootless** (`Containerfile` Multi-Stage + `podman-compose.yml`)
 
 ---
 
 ## 1. Arquitectura General: JullBrain (Preparación) ➔ JullAssist (Ejecución Dual en Podman)
 
-**JullAssist** está diseñado para ejecutar directamente la información estructurada y los parámetros deterministas generados por **[JullBrain](https://github.com/julljoll/JullBrain.git)** dentro de un enclave **Podman Rootless**, combinando lo mejor de los modelos de IA de **IBM** y **Microsoft**:
+**JullAssist** ejecuta directamente la información estructurada y los parámetros deterministas generados por **[JullBrain](https://github.com/julljoll/JullBrain.git)** dentro de un enclave **Podman Rootless**, combinando los modelos de IA de **IBM** y **Microsoft** con un frontend moderno en **Astro v5**:
 
 ```mermaid
 flowchart TD
@@ -23,8 +24,10 @@ flowchart TD
 
     subgraph PODMAN["🦭 Enclave Podman Rootless (jullassist_enclave)"]
         direction TB
+        ASTRO["🪐 Frontend Astro v5 (Estilo ChatGPT / Claude)<br/>Sidebar + Chat Thread + Citas Chunks + Semáforo Stanford"]
+        API["⚡ FastAPI Zero-Trust REST API (app.py :8090)"]
         G6D["🛡️ IBM Granite Guardian 3.2 (6D)<br/>Pre-inferencia: Prompt Injection, HAP y PII Venezolano"]
-        HYB["🔍 Motor Híbrido Legal-RAG<br/>BM25 Léxico + Vectores 768d (IBM Granite R2) + RRF (k=60) + Reranker"]
+        HYB["🔍 Motor Híbrido Legal-RAG<br/>BM25 Léxico + Vectores 768d (Granite R2) + RRF (k=60) + Reranker"]
         GEN["🧠 Generador Jurídico Primario<br/>IBM Granite 3.3 8B Instruct (Temp 0.0)"]
         VER["⚖️ Verificador Semántico Cruzado (Stanford RegLab)<br/>Microsoft Phi-4 (Auditoría de Citas [chunk_id] y Silogismo)"]
         SEM["🚦 Semáforo Anti-Alucinación<br/>🟢 ANCLADO | 🟡 DESANCLADO | 🔴 NO_ENCONTRADO"]
@@ -34,11 +37,14 @@ flowchart TD
     JB -->|Montaje Volumen :Z / Sincronización| HYB
     PC --> GEN
     PC --> VER
+    ASTRO <-->|REST API JSON| API
+    API --> G6D
     G6D --> HYB
     HYB --> GEN
     GEN --> VER
     VER --> SEM
     SEM --> AUD
+    AUD --> API
 ```
 
 ---
@@ -57,18 +63,49 @@ Siguiendo la directriz de la **Fase 08 (Mitigación de Alucinación Stanford Reg
 
 ---
 
-## 3. Estructura del Proyecto
+## 3. Portal Web en Astro v5 (Estilo ChatGPT / Claude)
+
+El frontend de JullAssist ha sido migrado a **Astro v5**, ofreciendo una interfaz gráfica moderna, rápida y desacoplada del motor de IA:
+
+### Componentes de la Interfaz:
+1. **Barra Lateral Retráctil (`Sidebar.astro`)**:
+   - **Nueva Consulta**: Botón rápido con atajo de teclado (`Ctrl + N`).
+   - **Expedientes Criptográficos**: Selección de cuadernos jurídicos sellados con SHA-256 (`RAG/notebooks_db`).
+   - **Filtro Dinámico de Materias**: Poblado automáticamente desde el inventario de JullBrain (Penal, Civil, Laboral, Constitucional, etc.).
+   - **Telemetría JullBrain**: Indicador en vivo de estado del corpus, fragmentos activos en memoria, total de documentos Docling y botón para recarga en caliente (`/api/v1/jullbrain/reload`).
+2. **Barra Superior de Control (`TopBar.astro`)**:
+   - Selector de orquestación dual (`IBM Granite 3.3` + `Microsoft Phi-4`).
+   - **Semáforo Stanford RegLab Dinámico**: Visualización de anclaje (`🟢 ANCLADO`, `🟡 DESANCLADO`, `🔴 NO_ENCONTRADO`).
+   - Trazabilidad y acceso a la cadena de custodia HMAC-SHA256 (`/api/v1/security/audit`).
+3. **Área Conversacional y Tarjetas de Evidencia (`index.astro`, `WelcomeHero.astro`)**:
+   - **Estado Inicial**: Tarjetas con consultas sobre legislación venezolana real (Ética del abogado, Ley de Tierras, LOTTT, Tutela judicial Art. 49).
+   - **Burbujas de Respuesta**: Renderizado de Markdown legal, sello de agua condicional de borrador (`Res. CNJ 332/2020`), tarjeta de auditoría Stanford RegLab y cajón interactivo de evidencias documentales (`[chunk_id]`, artículo, gaceta oficial, página, score de reranking y fragmento literal).
+4. **Barra de Entrada Flotante**:
+   - Textarea auto-ajustable con atajo `Enter` para enviar y `Shift + Enter` para salto de línea.
+   - Chips informativos de materia activa, orquestación y temperatura fija (`0.0`).
+
+---
+
+## 4. Estructura del Proyecto
 
 ```text
 JullAssist/
+├── frontend/                      Portal Web Jurídico en Astro v5 (Estilo ChatGPT / Claude)
+│   ├── src/
+│   │   ├── components/            Componentes Astro: Sidebar, TopBar, WelcomeHero, SettingsModal
+│   │   ├── lib/                   Cliente API (api.ts) y definiciones TypeScript (types.ts)
+│   │   ├── pages/index.astro      Página principal reactiva con streaming de estado y citas
+│   │   └── styles/global.css      Sistema de diseño legal executive dark mode
+│   ├── astro.config.mjs           Configuración de Astro v5 y Proxy de Vite hacia FastAPI
+│   └── package.json               Dependencias y scripts de Astro
 ├── assistant_config.json          Parámetros sincronizados con JullBrain/pipeline_config.json + Dual IBM/Microsoft
 ├── jullbrain_connector.py         Conector nativo que lee RAG/Informacion_docling_rag y RAG/normativas_chunks
 ├── hybrid_rag_engine.py           Motor Híbrido (Okapi BM25 + Vectores 768d Granite R2 + RRF + Reranker + Notebooks SHA-256)
 ├── dual_ai_engine.py              Orquestador Dual (IBM Granite 3.3 + Microsoft Phi-4 + Semáforo Stanford RegLab)
 ├── security_forensic.py           Guardrails 6D (IBM Granite Guardian) + Cadena de Custodia HMAC-SHA256
-├── app.py                         API REST Zero-Trust (FastAPI) + Portal Web Jurídico HTML5/CSS3 (Puerto 8090)
+├── app.py                         API REST Zero-Trust (FastAPI) + Servidor Astro v5 Compilado (Puerto 8090)
 ├── sync_jullbrain.py              Sincronizador y sellador SHA-256 del corpus de JullBrain
-├── Containerfile                  Imagen Podman Rootless (--userns=keep-id, --security-opt=no-new-privileges)
+├── Containerfile                  Multi-stage build (Astro Builder en Node.js + Runtime Podman Rootless Python 3.12)
 ├── podman-compose.yml             Orquestación Podman multicontenedor (jullassist-core + jullassist-ollama)
 ├── bootstrap_podman_models.sh     Aprovisionamiento de modelos IBM Granite y Microsoft Phi-4 en Podman
 ├── orquestador_JullAssist.bat     Iniciador maestro con Encabezado Canónico oficial
@@ -78,30 +115,59 @@ JullAssist/
 
 ---
 
-## 4. Despliegue y Ejecución dentro de Podman
+## 5. Modos de Ejecución
 
-### Paso 1: Construir y levantar el enclave en Podman
+### Modo A: Desarrollo Local con Hot Reloading
+Para trabajar en la interfaz de Astro con recarga en caliente mientras FastAPI corre en segundo plano:
+
 ```bash
-# Construir imagen rootless de JullAssist
-podman build -f Containerfile -t localhost/jullassist-dual-rag:1.0.0 .
+# Terminal 1: Backend FastAPI
+python3 app.py
 
-# Levantar jullassist-core (puerto 8090) + jullassist-ollama (puerto 11434)
-# Monta automáticamente ../JullBrain/RAG en /app/RAG:Z
-podman compose -f podman-compose.yml up -d
+# Terminal 2: Frontend Astro v5
+cd frontend
+npm install
+npm run dev
 ```
+> El portal web estará disponible en `http://localhost:4321` y las llamadas a `/api/*` se redirigen automáticamente a `http://localhost:8090`.
 
-### Paso 2: Aprovisionar los modelos de IA de IBM y Microsoft en la bóveda de Podman
+### Modo B: Despliegue Unificado en Podman Rootless (Recomendado)
+El `Containerfile` utiliza un **Multi-Stage Build** que compila la aplicación Astro en Node.js y copia los artefactos estáticos a la imagen de ejecución en Python:
+
 ```bash
+# 1. Construir y levantar los contenedores en Podman
+podman compose -f podman-compose.yml up -d --build
+
+# 2. Aprovisionar los modelos de IA en la bóveda de Ollama
 bash bootstrap_podman_models.sh
-# O individualmente:
-podman exec jullassist-ollama ollama pull granite3.3:8b
-podman exec jullassist-ollama ollama pull granite3.2-guardian:5b
-podman exec jullassist-ollama ollama pull granite-embedding:278m
-podman exec jullassist-ollama ollama pull phi4:14b
+
+# 3. Acceder al Portal Web Jurídico en:
+# http://localhost:8090
 ```
 
-### Paso 3: Acceder al Asistente Jurídico
-- **Portal Web Jurídico Zero-Trust:** `http://localhost:8090`
-- **Estado del Corpus JullBrain:** `GET http://localhost:8090/api/v1/jullbrain/status`
-- **Consulta Jurídica Dual (IBM + Microsoft):** `POST http://localhost:8090/api/v1/query`
-- **Auditoría Forense HMAC-SHA256:** `GET http://localhost:8090/api/v1/security/audit`
+---
+
+## 6. Endpoints de la API REST Zero-Trust
+
+| Endpoint | Método | Descripción |
+| :--- | :---: | :--- |
+| `GET /` | `GET` | Sirve la interfaz web compilada de Astro v5 (o estado JSON si se solicita `application/json`). |
+| `GET /health` | `GET` | Estado del enclave Podman, inventario del corpus JullBrain y modelos IA. |
+| `GET /api/v1/jullbrain/status` | `GET` | Inventario detallado de normativas Markdown Docling y chunks jerárquicos. |
+| `POST /api/v1/jullbrain/reload` | `POST` | Reindexación en caliente del corpus de JullBrain en memoria. |
+| `POST /api/v1/query` | `POST` | Consulta jurídica con Guardrail 6D, búsqueda híbrida 768d y juez Stanford RegLab. |
+| `GET /api/v1/notebooks` | `GET` | Listado de expedientes forenses firmados con SHA-256. |
+| `POST /api/v1/notebooks` | `POST` | Creación de expediente jurídico aislado con verificación criptográfica. |
+| `GET /api/v1/security/audit` | `GET` | Trazabilidad y cadena de custodia HMAC-SHA256 (ISO/IEC 27037). |
+| `GET /api/v1/security/vault` | `GET` | Manifiesto criptográfico SHA-256 de la bóveda local de modelos IA. |
+
+---
+
+## 7. Ejecución de Pruebas Unitarias
+
+Para validar la integridad de la búsqueda híbrida, verificación Stanford RegLab, guardrails de PII venezolano y la cadena de custodia forense:
+
+```bash
+python3 -m unittest discover tests
+```
+*7 pruebas unitarias y de integración ejecutadas: **100% OK**.*

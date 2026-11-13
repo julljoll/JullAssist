@@ -1,0 +1,74 @@
+---
+// SettingsModal.astro — Modal de configuración de inferencia, seguridad y orquestación dual
+---
+
+<div class="modal-overlay hidden" id="settings-modal">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h3 style="font-size:1rem; font-weight:700; color:var(--text-main);">
+        ⚙️ Configuración Dual IA (IBM + Microsoft)
+      </h3>
+      <button class="btn-icon" id="btn-close-settings" style="border:none; font-size:1.1rem;">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Modo de Orquestación -->
+      <div class="form-group">
+        <label for="setting-orchestration-mode">Modo de Orquestación Dual</label>
+        <select id="setting-orchestration-mode" class="form-select">
+          <option value="ibm_gen_ms_verifier" selected>
+            IBM Granite 3.3 (Generador) + Microsoft Phi-4 (Verificador Stanford)
+          </option>
+          <option value="ms_gen_ibm_guardian">
+            Microsoft Phi-4 (Razonador) + IBM Granite Guardian 6D
+          </option>
+          <option value="dual_consensus_ibm_ms">
+            Consenso Dual Paralelo (IBM Granite 3.3 + Microsoft Phi-4)
+          </option>
+        </select>
+        <small style="color:var(--text-muted); font-size:0.72rem; display:block; margin-top:0.25rem;">
+          Cumple la regla de Stanford RegLab: "Nunca se usa el mismo turno o modelo de generación para autoverificarse".
+        </small>
+      </div>
+
+      <!-- Top K Chunks -->
+      <div class="form-group">
+        <label for="setting-top-k">Candidatos a Recuperar (top_k de JullBrain)</label>
+        <input type="number" id="setting-top-k" class="form-input" min="1" max="50" value="20" />
+      </div>
+
+      <!-- Switches de Seguridad y Cumplimiento -->
+      <div class="switch-group">
+        <div>
+          <span>Sello de Borrador Humano</span>
+          <span class="switch-desc">Estampa advertencia obligatoria de validación (Res. CNJ 332/2020)</span>
+        </div>
+        <input type="checkbox" id="setting-draft" style="width:18px; height:18px; cursor:pointer;" />
+      </div>
+
+      <div class="switch-group">
+        <div>
+          <span>Redacción PII Venezolano</span>
+          <span class="switch-desc">Filtra automáticamente Cédulas (V/E), RIFs (J/G), teléfonos y correos</span>
+        </div>
+        <input type="checkbox" id="setting-pii" checked style="width:18px; height:18px; cursor:pointer;" />
+      </div>
+
+      <!-- Bóveda y Auditoría -->
+      <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:0.75rem; font-size:0.78rem;">
+        <div style="font-weight:600; color:var(--text-accent); margin-bottom:0.25rem;">🔐 Integridad Criptográfica Forense</div>
+        <div style="color:var(--text-muted); display:flex; flex-direction:column; gap:0.2rem;">
+          <div>Bóveda RAG/modelos_ia: <span id="vault-seal-status" style="font-family:var(--font-mono); color:#42be65;">Verificada SHA-256</span></div>
+          <div>Cadena HMAC ISO/IEC 27037: <span id="audit-chain-status" style="font-family:var(--font-mono); color:#42be65;">Integridad Válida</span></div>
+          <div>Temperatura determinista: <span style="font-family:var(--font-mono); color:#82cfff;">0.0 (Seed 42)</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-action" id="btn-save-settings" style="background:var(--dual-gradient); color:#fff; padding:0.5rem 1rem; border-radius:var(--radius-sm); font-weight:600;">
+        Guardar Configuración
+      </button>
+    </div>
+  </div>
+</div>

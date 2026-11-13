@@ -307,8 +307,8 @@ class CognitiveGuardrail6D:
     ]
 
     PII_PATTERNS = {
-        "CEDULA_VE": re.compile(r"\b([VEJGvejg])[-\s]?(\d{1,2}\.?\d{3}\.?\d{3})\b"),
         "RIF_VE": re.compile(r"\b([VEJGvejg])[-\s]?(\d{8})[-\s]?(\d)\b"),
+        "CEDULA_VE": re.compile(r"\b([VEve])[-\s]?(\d{1,2}\.?\d{3}\.?\d{3})\b"),
         "EMAIL": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
         "TELEFONO_VE": re.compile(r"\b(?:\+58|0)(?:2\d{2}|412|414|424|416|426)[-\s]?\d{7}\b"),
     }

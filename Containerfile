@@ -1,8 +1,19 @@
 # ==============================================================================
 # JullAssist v1.0.0 — Containerfile Nativo para Podman (Windows & Linux Rootless)
 # Stack Dual IA: IBM (Granite 3.3 8B + Embedding R2 + Guardian 6D) + Microsoft (Phi-4)
+# Frontend: Astro v5 Portal Jurídico (Estilo ChatGPT / Claude)
 # Alimentado por el Núcleo RAG/ de https://github.com/julljoll/JullBrain.git
 # ==============================================================================
+
+# ─── Etapa 1: Compilación del Portal Web Astro v5 ───
+FROM docker.io/library/node:22-alpine AS frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm install
+COPY frontend/ ./
+RUN npm run build
+
+# ─── Etapa 2: Runtime Python & Enclave Podman Rootless ───
 FROM docker.io/library/python:3.12-slim
 
 LABEL maintainer="Jull Ortiz — JullAssist & JullBrain Legal-RAG"
@@ -50,8 +61,9 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --upgrade pip && \
     pip install --no-cache-dir -r /app/requirements.txt
 
-# 5. Copia del código fuente del Asistente Jurídico
+# 5. Copia del código fuente del Asistente Jurídico y artefactos de Astro
 COPY --chown=jullassist:jullassist . /app
+COPY --from=frontend-builder --chown=jullassist:jullassist /app/frontend/dist /app/frontend/dist
 
 # 6. Estructura del núcleo RAG/ compatible con JullBrain
 RUN mkdir -p \

@@ -12,6 +12,13 @@ docling_env/
 logs/*.jsonl
 audit_trail.jsonl
 
+# Corpus RAG sincronizado desde JullBrain (repositorio hermano ../JullBrain)
+RAG/Informacion_docling_rag/
+RAG/normativas_chunks/
+RAG/datos_brutos/
+RAG/notebooks_db/
+RAG/lightrag_db/
+
 # Modelos IA pesados (se sellan localmente con SHA-256 en RAG/modelos_ia)
 RAG/modelos_ia/**/*.bin
 RAG/modelos_ia/**/*.safetensors
@@ -21,4 +28,9 @@ RAG/modelos_ia/**/*.pt
 RAG/modelos_ia/ollama/blobs/
 !RAG/modelos_ia/**/.gitkeep
 !RAG/modelos_ia/vault_manifest_sha256.json
+
+# Frontend Astro v5
+frontend/node_modules/
+frontend/.astro/
+
 
