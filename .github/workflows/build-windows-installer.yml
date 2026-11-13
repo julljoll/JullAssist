@@ -1,0 +1,52 @@
+name: "Construir Instalador de Windows (JullAssist Desktop)"
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-tauri:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: "windows-latest"
+            args: ""
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Configurar Rust estable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Instalar dependencias del frontend
+        run: |
+          cd frontend
+          npm ci
+
+      - name: Compilar Instaladores de Windows (.exe y .msi) con Tauri
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: "./frontend"
+          tagName: ${{ github.ref_name }}
+          releaseName: "JullAssist Desktop ${{ github.ref_name }}"
+          releaseBody: "Instalador nativo para Windows (x64) de JullAssist Legal AI. Conectado al motor JullBrain en la nube."
+          releaseDraft: false
+          prerelease: false

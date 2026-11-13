@@ -171,3 +171,47 @@ Para validar la integridad de la búsqueda híbrida, verificación Stanford RegL
 python3 -m unittest discover tests
 ```
 *7 pruebas unitarias y de integración ejecutadas: **100% OK**.*
+
+---
+
+## 8. Aplicación de Escritorio para Windows (Instalación Tipo Figma)
+
+Para permitir que **JullAssist** se instale en **cualquier computadora Windows de cualquier estándar** (desde laptops con Celeron o 4 GB de RAM hasta estaciones de trabajo) sin requerir GPU local ni ejecutar contenedores pesados en la máquina del cliente, se utiliza una arquitectura **Thin Client con Tauri 2.0**:
+
+```mermaid
+flowchart LR
+    subgraph PC["💻 Cualquier PC Windows (Cliente Ligero ~15 MB / 40 MB RAM)"]
+        APP["⚖️ JullAssist Desktop (.exe / .msi)<br/>Tauri 2.0 + WebView2 Nativo + Astro v5"]
+        CONF["⚙️ Configuración de Conexión<br/>URL Cloud + Token + Modo REST / MCP"]
+    end
+
+    subgraph CLOUD["☁️ JullBrain Cloud / VPS (Alta Carga de IA & GPUs)"]
+        direction TB
+        GATEWAY["🛡️ Gateway Seguro HTTPS / WSS / MCP"]
+        PODMAN["🦭 Enclave Podman / vLLM / Ollama<br/>IBM Granite 3.3 8B + Microsoft Phi-4 + Guardian 6D"]
+        RAG["📦 Corpus Forense JullBrain RAG/<br/>124 Normativas Docling + 768d Chunks"]
+    end
+
+    APP <-->|REST API / SSE Streaming| GATEWAY
+    APP <-->|MCP Protocol (Model Context Protocol)| GATEWAY
+    GATEWAY --> PODMAN
+    PODMAN --> RAG
+```
+
+### Ventajas frente a Electron:
+* **Instalador de ~10 a 15 MB** (frente a los más de 150-300 MB de Electron).
+* **Consumo de ~30 a 50 MB de memoria RAM** (frente a 400-600 MB de Chromium).
+* **Instalador NSIS (`.exe`) de un solo clic**: Se instala en el perfil de usuario sin requerir permisos de administrador (igual que Figma, Slack o VS Code).
+* **Paquete MSI (`.msi`)**: Para despliegue centralizado mediante GPO o Microsoft Intune en despachos o tribunales.
+
+### Cómo compilar el instalador para Windows:
+```bash
+cd frontend
+npm install
+npm run desktop:build
+```
+> Los instaladores listos para distribuir se generan en `frontend/src-tauri/target/release/bundle/nsis/JullAssist_1.0.0_x64-setup.exe` y `bundle/msi/JullAssist_1.0.0_x64_es-ES.msi`.
+
+### Automatización en la Nube con GitHub Actions:
+El repositorio cuenta con el flujo automatizado [`.github/workflows/build-windows-installer.yml`](file:///.github/workflows/build-windows-installer.yml) que compila nativamente en un runner `windows-latest` de GitHub y genera los instaladores descargables con cada versión o lanzamiento.
+

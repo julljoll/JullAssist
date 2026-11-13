@@ -6,12 +6,37 @@
   <div class="modal-card">
     <div class="modal-header">
       <h3 style="font-size:1rem; font-weight:700; color:var(--text-main);">
-        ⚙️ Configuración Dual IA (IBM + Microsoft)
+        ⚙️ Configuración JullAssist (Desktop & Cloud)
       </h3>
       <button class="btn-icon" id="btn-close-settings" style="border:none; font-size:1.1rem;">✕</button>
     </div>
 
     <div class="modal-body">
+      <!-- Conexión a la Nube (JullBrain Cloud Engine) -->
+      <div style="background:rgba(15, 98, 254, 0.08); border:1px solid rgba(15, 98, 254, 0.3); border-radius:var(--radius-sm); padding:0.85rem;">
+        <div style="font-weight:700; color:#78a9ff; margin-bottom:0.4rem; font-size:0.84rem;">
+          ☁️ Conexión al Motor IA (JullBrain Cloud / VPS)
+        </div>
+        <div class="form-group" style="margin-bottom:0.6rem;">
+          <label for="setting-cloud-url" style="color:var(--text-secondary); font-size:0.75rem;">URL del Servidor JullBrain</label>
+          <input type="text" id="setting-cloud-url" class="form-input" placeholder="http://localhost:8090 o https://jullbrain-cloud.tu-dominio.com" style="font-size:0.8rem;" />
+        </div>
+        <div class="form-group" style="margin-bottom:0.6rem;">
+          <label for="setting-cloud-token" style="color:var(--text-secondary); font-size:0.75rem;">Token de Acceso / API Key</label>
+          <input type="password" id="setting-cloud-token" class="form-input" placeholder="jb_live_..." style="font-size:0.8rem;" />
+        </div>
+        <div class="form-group">
+          <label for="setting-protocol" style="color:var(--text-secondary); font-size:0.75rem;">Protocolo de Inferencia</label>
+          <select id="setting-protocol" class="form-select" style="font-size:0.8rem;">
+            <option value="rest_sse" selected>REST API + SSE Streaming (FastAPI)</option>
+            <option value="mcp_protocol">MCP (Model Context Protocol — Anthropic Standard)</option>
+          </select>
+        </div>
+        <small style="color:var(--text-muted); font-size:0.7rem; display:block; margin-top:0.35rem;">
+          Permite instalar este asistente en cualquier PC Windows modesta y delegar la carga de IA a JullBrain en la nube.
+        </small>
+      </div>
+
       <!-- Modo de Orquestación -->
       <div class="form-group">
         <label for="setting-orchestration-mode">Modo de Orquestación Dual</label>

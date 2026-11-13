@@ -86,7 +86,15 @@ import '../styles/global.css';
 
     <!-- Script de lógica de cliente reactiva -->
     <script>
-      import { fetchJullBrainStatus, reloadJullBrainCorpus, executeLegalQuery } from '../lib/api';
+      import {
+        fetchJullBrainStatus,
+        reloadJullBrainCorpus,
+        executeLegalQuery,
+        getApiBase,
+        setApiBase,
+        getAuthToken,
+        setAuthToken
+      } from '../lib/api';
       import type { LegalQueryResponse, Citation } from '../lib/types';
 
       // Estado local de la aplicación
@@ -159,6 +167,10 @@ import '../styles/global.css';
       // Modal de configuración
       function toggleSettings(show: boolean) {
         if (show) {
+          const cloudUrlEl = document.getElementById('setting-cloud-url') as HTMLInputElement;
+          const cloudTokenEl = document.getElementById('setting-cloud-token') as HTMLInputElement;
+          if (cloudUrlEl) cloudUrlEl.value = getApiBase();
+          if (cloudTokenEl) cloudTokenEl.value = getAuthToken();
           settingsModal.classList.remove('hidden');
         } else {
           settingsModal.classList.add('hidden');
@@ -174,6 +186,15 @@ import '../styles/global.css';
         const topKEl = document.getElementById('setting-top-k') as HTMLInputElement;
         const draftEl = document.getElementById('setting-draft') as HTMLInputElement;
         const piiEl = document.getElementById('setting-pii') as HTMLInputElement;
+        const cloudUrlEl = document.getElementById('setting-cloud-url') as HTMLInputElement;
+        const cloudTokenEl = document.getElementById('setting-cloud-token') as HTMLInputElement;
+
+        if (cloudUrlEl && cloudUrlEl.value !== undefined) {
+          setApiBase(cloudUrlEl.value);
+        }
+        if (cloudTokenEl && cloudTokenEl.value !== undefined) {
+          setAuthToken(cloudTokenEl.value);
+        }
 
         state.orchestrationMode = modeEl.value as any;
         state.topK = parseInt(topKEl.value, 10) || 20;
@@ -188,6 +209,7 @@ import '../styles/global.css';
         activeModeText.textContent = modeLabels[state.orchestrationMode] || state.orchestrationMode;
 
         toggleSettings(false);
+        loadJullBrainTelemetry();
       });
 
       // Selección de Materia Jurídica

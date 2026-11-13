@@ -1,5 +1,6 @@
 /**
- * api.ts — Cliente API para conectar el Frontend Astro con JullAssist y el núcleo JullBrain
+ * api.ts — Cliente API para conectar el Frontend Astro / Desktop con JullBrain Cloud
+ * Soporta configuración dinámica de servidor en la nube (REST API y MCP)
  */
 
 import type {
@@ -9,16 +10,54 @@ import type {
   Notebook
 } from './types';
 
-// En desarrollo o producción, si PUBLIC_API_BASE no está definido, se usa la ruta relativa /api/v1 (manejada por proxy o FastAPI)
-const API_BASE = (import.meta.env.PUBLIC_API_URL || '').replace(/\/$/, '');
+export function getApiBase(): string {
+  if (typeof window !== 'undefined') {
+    const saved = localStorage.getItem('jullbrain_cloud_url');
+    if (saved && saved.trim()) {
+      return saved.trim().replace(/\/$/, '');
+    }
+  }
+  return (import.meta.env.PUBLIC_API_URL || '').replace(/\/$/, '');
+}
+
+export function setApiBase(url: string): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('jullbrain_cloud_url', url.trim());
+  }
+}
+
+export function getAuthToken(): string {
+  if (typeof window !== 'undefined') {
+    return localStorage.getItem('jullbrain_cloud_token') || '';
+  }
+  return '';
+}
+
+export function setAuthToken(token: string): void {
+  if (typeof window !== 'undefined') {
+    localStorage.setItem('jullbrain_cloud_token', token.trim());
+  }
+}
+
+function getHeaders(contentType: boolean = false): Record<string, string> {
+  const headers: Record<string, string> = {
+    'Accept': 'application/json',
+  };
+  if (contentType) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const token = getAuthToken();
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  return headers;
+}
 
 export async function fetchJullBrainStatus(): Promise<JullBrainStatusResponse> {
-  const url = `${API_BASE}/api/v1/jullbrain/status`;
+  const url = `${getApiBase()}/api/v1/jullbrain/status`;
   const res = await fetch(url, {
     method: 'GET',
-    headers: {
-      'Accept': 'application/json',
-    },
+    headers: getHeaders(),
   });
 
   if (!res.ok) {
@@ -29,12 +68,10 @@ export async function fetchJullBrainStatus(): Promise<JullBrainStatusResponse> {
 }
 
 export async function reloadJullBrainCorpus(): Promise<{ status: string; chunks_indexed: number; rag_dir: string }> {
-  const url = `${API_BASE}/api/v1/jullbrain/reload`;
+  const url = `${getApiBase()}/api/v1/jullbrain/reload`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      'Accept': 'application/json',
-    },
+    headers: getHeaders(),
   });
 
   if (!res.ok) {
@@ -45,13 +82,10 @@ export async function reloadJullBrainCorpus(): Promise<{ status: string; chunks_
 }
 
 export async function executeLegalQuery(request: LegalQueryRequest): Promise<LegalQueryResponse> {
-  const url = `${API_BASE}/api/v1/query`;
+  const url = `${getApiBase()}/api/v1/query`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
+    headers: getHeaders(true),
     body: JSON.stringify(request),
   });
 
@@ -64,10 +98,10 @@ export async function executeLegalQuery(request: LegalQueryRequest): Promise<Leg
 }
 
 export async function listNotebooks(userId: string = 'operador_juridico'): Promise<Notebook[]> {
-  const url = `${API_BASE}/api/v1/notebooks?user_id=${encodeURIComponent(userId)}`;
+  const url = `${getApiBase()}/api/v1/notebooks?user_id=${encodeURIComponent(userId)}`;
   const res = await fetch(url, {
     method: 'GET',
-    headers: { 'Accept': 'application/json' },
+    headers: getHeaders(),
   });
 
   if (!res.ok) {
@@ -79,10 +113,10 @@ export async function listNotebooks(userId: string = 'operador_juridico'): Promi
 }
 
 export async function createNotebook(name: string, description: string = '', userId: string = 'operador_juridico'): Promise<Notebook> {
-  const url = `${API_BASE}/api/v1/notebooks`;
+  const url = `${getApiBase()}/api/v1/notebooks`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: getHeaders(true),
     body: JSON.stringify({ name, description, user_id: userId }),
   });
 
@@ -95,10 +129,10 @@ export async function createNotebook(name: string, description: string = '', use
 }
 
 export async function getForensicAudit(limit: number = 30): Promise<any> {
-  const url = `${API_BASE}/api/v1/security/audit?limit=${limit}`;
+  const url = `${getApiBase()}/api/v1/security/audit?limit=${limit}`;
   const res = await fetch(url, {
     method: 'GET',
-    headers: { 'Accept': 'application/json' },
+    headers: getHeaders(),
   });
 
   if (!res.ok) {
