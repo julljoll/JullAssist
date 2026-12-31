@@ -1,85 +1,104 @@
 @echo off
 @REM ==============================================================================
-@REM 🏛️ JULLASSIST & JULLBRAIN - ENCABEZADO CANÓNICO ARCHIVO SCRIPT (.BAT)
+@REM JULLASSIST v2.0.0 — ORQUESTADOR MAESTRO WINDOWS (PODMAN ROOTLESS + RUST)
+@REM Stack 100% IBM: Granite 3.3 8B + Embedding R2 + Guardian 6D + Carbon UI
 @REM ==============================================================================
-@REM Proyecto         : JullAssist / Jullbrain (Asistente Jurídico RAG Dual en Podman)
-@REM Idea Principal   : Asistente Jurídico RAG alimentado por el núcleo forense de JullBrain,
-@REM                    combinando modelos IA de IBM (Granite 3.3 / Guardian) y Microsoft (Phi-4).
-@REM Autor            : Jull Ortiz
-@REM Rol Profesional  : Abogado - Diseñador UX/UI Especializado en LegalTech & Forense Digital
-@REM Certificación UX : IBM Enterprise Design Thinking / IBM UX Design Professional
-@REM Sitio Web        : http://www.sha256.us/
-@REM Stack Tecnológico: IBM Docling (CPU), IBM Granite 3.3, Granite Embedding R2,
-@REM                    IBM Granite Guardian (Ciberseguridad & Anti-Alucinaciones),
-@REM                    Microsoft Phi-4 (Verificador Stanford RegLab), Google Antigravity, Podman, SHA-256.
-@REM Leyes Nacionales : Ley Delitos Informáticos (G.O. 37.313) | Ley Mensajes de Datos y Firmas (G.O. 37.072)
-@REM                    Ley de Infogobierno (G.O. 40.274) | Decreto CENIF (G.O. 39.847) | Normativas SUSCERTE
-@REM                    Manual Único de Cadena de Custodia (MP/CICPC 2017) | COPP | Código Penal
-@REM Estándares Int.  : ISO/IEC 27001:2022 | ISO/IEC 27002:2022 | ISO/IEC 27037:2012 | ISO/IEC 27042:2015
-@REM                    UNE 197010:2015 | NIST SP 800-101 / 800-86 | ACPO v5 | RFC 3227 | SWGDE
-@REM Licencia         : Apache 2.0
-@REM ==============================================================================
-
 chcp 65001 >nul 2>nul
 cd /d "%~dp0"
-title JullAssist v1.0.0 - Asistente Juridico RAG Dual (IBM Granite + Microsoft Phi-4) en Podman
+title JullAssist v2.0.0 - Asistente Juridico RAG 100% IBM (Podman Rootless + Rust)
 
 set "HF_HUB_DISABLE_TELEMETRY=1"
 set "HF_HUB_DISABLE_XET_STORAGE=1"
 set "DO_NOT_TRACK=1"
 set "ANONYMIZED_TELEMETRY=False"
 
-set "PY_EXE=python"
-if exist "..\JullBrain\docling_env\Scripts\python.exe" set "PY_EXE=..\JullBrain\docling_env\Scripts\python.exe"
-if exist "%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe" set "PY_EXE=%LOCALAPPDATA%\Python\pythoncore-3.14-64\python.exe"
-
 echo =========================================================================================
-echo  ⚖️  JULLASSIST v1.0.0 — ASISTENTE JURIDICO RAG DUAL (IBM GRANITE + MICROSOFT PHI-4)
-echo  🔗  Fuente de Datos y Parametros: https://github.com/julljoll/JullBrain.git
-echo  🦭  Entorno de Ejecucion Nativo : Podman Rootless Enclave (Puerto 8090)
+echo  ⚖️  JULLASSIST v2.0.0 — ASISTENTE JURIDICO RAG 100%% IBM EN RUST (HARVEY + ALEXA)
+echo  🎨  Sistema de Diseno: IBM Carbon Design System v11 (carbon-mcp)
+echo  🦭  Perfil Windows 10/11 — Podman Rootless (Loopback seguro 127.0.0.1:8090)
 echo =========================================================================================
 echo.
-echo  [1] Levantar Asistente Juridico en Podman (podman compose up -d --build)
-echo  [2] Aprovisionar Modelos IBM Granite 3.3 + Microsoft Phi-4 en Podman (Ollama Vault)
-echo  [3] Sincronizar y Auditar Corpus RAG/ preparado por JullBrain
-echo  [4] Iniciar Portal Web JullAssist en modo Local (http://localhost:8090)
-echo  [5] Ejecutar Suite de Pruebas Forenses y Anti-Alucinacion (Stanford RegLab)
+echo  [1] Levantar JullAssist en Podman Rootless (podman compose up -d --build)
+echo  [2] Aprovisionar Modelos 100%% IBM Granite en Podman (Ollama Vault)
+echo  [3] Ejecutar Suite QA Rust en Podman (--target tester, sin Visual Studio C++)
+echo  [4] Sincronizar y sellar Corpus RAG/ de JullBrain (jullassist sync)
+echo  [5] Compilar e iniciar en Windows Nativo (cargo run --release -- serve)
+echo  [6] Detener Enclave Podman Rootless (podman compose down)
 echo  [0] Salir
 echo.
-set /p "OPT=Seleccione una opcion [0-5]: "
+set /p "OPT=Seleccione una opcion [0-6]: "
 
 if "%OPT%"=="1" (
-    echo.
-    echo [PODMAN] Construyendo e iniciando contenedores rootless jullassist-core y jullassist-ollama...
-    podman build -f Containerfile -t localhost/jullassist-dual-rag:1.0.0 .
-    podman compose -f podman-compose.yml up -d
-    echo [OK] Asistente Juridico activo en http://localhost:8090
+    call :ENSURE_PODMAN || exit /b 1
+    podman compose -f podman-compose.yml up -d --build
+    echo [OK] Portal IBM Carbon activo en http://127.0.0.1:8090
     pause
     exit /b 0
 )
 if "%OPT%"=="2" (
-    echo.
-    echo [MODELOS IA] Descargando modelos IBM Granite 3.3, Granite Guardian y Microsoft Phi-4 en Podman...
+    call :ENSURE_PODMAN || exit /b 1
     podman exec jullassist-ollama ollama pull granite3.3:8b
     podman exec jullassist-ollama ollama pull granite3.2-guardian:5b
     podman exec jullassist-ollama ollama pull granite-embedding:278m
-    podman exec jullassist-ollama ollama pull phi4:14b
     pause
     exit /b 0
 )
 if "%OPT%"=="3" (
-    "%PY_EXE%" sync_jullbrain.py
+    call :ENSURE_PODMAN || exit /b 1
+    podman build --target tester -f Containerfile -t localhost/jullassist-tester:2.0.0 .
+    echo [OK] Suite QA Rust aprobada dentro de Podman.
     pause
     exit /b 0
 )
 if "%OPT%"=="4" (
-    "%PY_EXE%" app.py
+    call :ENSURE_PODMAN || exit /b 1
+    podman exec jullassist-core /usr/local/bin/jullassist sync
     pause
     exit /b 0
 )
 if "%OPT%"=="5" (
-    "%PY_EXE%" -m unittest discover -s tests -v
+    cargo run --release --bin jullassist -- serve --host 127.0.0.1 --port 8090
     pause
     exit /b 0
 )
+if "%OPT%"=="6" (
+    call :ENSURE_PODMAN || exit /b 1
+    podman compose -f podman-compose.yml down
+    echo [OK] Enclave Podman detenido.
+    pause
+    exit /b 0
+)
+exit /b 0
+
+:ENSURE_PODMAN
+where podman >nul 2>nul
+if errorlevel 1 (
+    echo [ERROR] Podman no esta instalado en Windows.
+    echo         Instalalo con: winget install RedHat.Podman
+    pause
+    exit /b 1
+)
+podman info >nul 2>nul
+if errorlevel 1 (
+    echo [PODMAN] Iniciando maquina virtual WSL2 de Podman...
+    podman machine start
+    if errorlevel 1 (
+        echo [ERROR] No se pudo iniciar Podman Machine. Ejecuta: podman machine init ^&^& podman machine start
+        pause
+        exit /b 1
+    )
+)
+if not exist ".\logs" mkdir ".\logs"
+if exist "..\JullBrain\RAG" (
+    set "JULLBRAIN_RAG_HOST_PATH=../JullBrain/RAG"
+    if not exist "..\JullBrain\RAG\modelos_ia\ollama" mkdir "..\JullBrain\RAG\modelos_ia\ollama"
+) else (
+    set "JULLBRAIN_RAG_HOST_PATH=./RAG"
+    if not exist ".\RAG\datos_brutos" mkdir ".\RAG\datos_brutos"
+    if not exist ".\RAG\Informacion_docling_rag" mkdir ".\RAG\Informacion_docling_rag"
+    if not exist ".\RAG\normativas_chunks" mkdir ".\RAG\normativas_chunks"
+    if not exist ".\RAG\modelos_ia\ollama" mkdir ".\RAG\modelos_ia\ollama"
+    if not exist ".\RAG\notebooks_db" mkdir ".\RAG\notebooks_db"
+)
+echo [OK] Podman activo. Corpus RAG: %JULLBRAIN_RAG_HOST_PATH%
 exit /b 0

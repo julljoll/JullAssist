@@ -1,23 +1,29 @@
 # ==============================================================================
-# JullAssist v1.0.0 — Orquestación Multicontenedor Nativa para Podman Rootless
-# Modelos IA: IBM (Granite 3.3 8B + Embedding R2 + Guardian 6D) + Microsoft (Phi-4)
-# Corpus Fuente: https://github.com/julljoll/JullBrain.git (../JullBrain/RAG)
+# JullAssist v2.0.0 — Orquestación Multicontenedor Nativa para Podman Rootless
+# Compatible con Windows 10/11 (Podman Machine WSL2) y Kali Linux (kali-rolling)
+# Stack 100% IBM: Rust Core + IBM Granite 3.3 + Guardian 6D + Embedding R2
 # Uso: podman compose -f podman-compose.yml up -d --build
 # ==============================================================================
-version: "3.9"
 
 services:
   jullassist-core:
     build:
       context: .
       dockerfile: Containerfile
-    image: localhost/jullassist-dual-rag:1.0.0
+      target: runtime
+    image: localhost/jullassist-ibm-rust:2.0.0
     container_name: jullassist-core
     restart: unless-stopped
+    userns_mode: "keep-id"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
     security_opt:
       - no-new-privileges:true
     ports:
-      - "8090:8090"
+      - "${JULLASSIST_BIND_IP:-127.0.0.1}:${JULLASSIST_PORT:-8090}:8090"
     environment:
       - JULLASSIST_ENV=podman
       - JULLASSIST_PORT=8090
@@ -27,17 +33,14 @@ services:
       - IBM_LLM_MODEL=granite3.3:8b
       - IBM_EMBEDDING_MODEL=ibm-granite/granite-embedding-311m-multilingual-r2
       - IBM_GUARDIAN_MODEL=granite3.2-guardian:5b
-      - MICROSOFT_LLM_MODEL=phi4:14b
-      - DUAL_ORCHESTRATION_MODE=ibm_gen_ms_verifier
       - HF_HOME=/app/RAG/modelos_ia/huggingface
-      - SENTENCE_TRANSFORMERS_HOME=/app/RAG/modelos_ia/granite_embeddings
-      - TORCH_HOME=/app/RAG/modelos_ia/torch
       - HF_HUB_DISABLE_TELEMETRY=1
+      - HF_HUB_DISABLE_XET_STORAGE=1
       - DO_NOT_TRACK=1
       - ANONYMIZED_TELEMETRY=False
     volumes:
-      - ../JullBrain/RAG:/app/RAG:Z
-      - ./logs:/app/logs:Z
+      - ${JULLBRAIN_RAG_HOST_PATH:-../JullBrain/RAG}:/app/RAG:z
+      - ./logs:/app/logs:z
     depends_on:
       - jullassist-ollama
     networks:
@@ -50,15 +53,16 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - "11434:11434"
+      - "${JULLASSIST_BIND_IP:-127.0.0.1}:${OLLAMA_PORT:-11434}:11434"
     environment:
       - OLLAMA_MODELS=/models/ollama
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_KEEP_ALIVE=10m
     volumes:
-      - ../JullBrain/RAG/modelos_ia/ollama:/models/ollama:Z
+      - ${JULLBRAIN_RAG_HOST_PATH:-../JullBrain/RAG}/modelos_ia/ollama:/models/ollama:z
     networks:
       - jullassist_enclave
 
 networks:
   jullassist_enclave:
     driver: bridge
-

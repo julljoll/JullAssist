@@ -1,0 +1,18 @@
+[package]
+name = "jullassist-security"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jullassist-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+subtle.workspace = true
+hex.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+walkdir.workspace = true

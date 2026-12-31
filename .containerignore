@@ -1,0 +1,11 @@
+target/
+.git/
+.agents/
+logs/
+RAG/
+.env
+.env.*
+*.bat
+*.sh
+README.md
+GEMINI.md

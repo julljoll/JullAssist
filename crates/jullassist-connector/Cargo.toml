@@ -1,0 +1,16 @@
+[package]
+name = "jullassist-connector"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+jullassist-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+sha2.workspace = true
+hex.workspace = true
+rayon.workspace = true
+walkdir.workspace = true
+tracing.workspace = true
