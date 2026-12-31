@@ -1,14 +1,15 @@
 <div align="center">
 
-<img src="assets/carbon-icons/scales.svg" width="56" height="56" alt="IBM Carbon Scales Icon" />&nbsp;&nbsp;<img src="assets/carbon-icons/watsonx-ai.svg" width="56" height="56" alt="IBM Carbon AI Icon" />
+<img src="assets/carbon-icons/scales.svg" width="52" height="52" alt="IBM Carbon Scales" />&nbsp;&nbsp;&nbsp;<img src="assets/carbon-icons/watsonx-ai.svg" width="52" height="52" alt="IBM Carbon AI" />
 
 # JullAssist — Asistente Jurídico Venezolano
 
-**Asistente de Inteligencia Artificial Jurídica especializado en el ordenamiento legal de Venezuela**, diseñado para apoyar a abogados, jueces, fiscales, defensores, consultores jurídicos y peritos forenses sobre un acervo normativo cerrado y verificable.
+**Asistente de Inteligencia Artificial Jurídica especializado en el ordenamiento legal de Venezuela**, diseñado para apoyar el trabajo diario de abogados, jueces, fiscales, defensores, consultores jurídicos y peritos forenses sobre un acervo normativo cerrado, verificado y auditable.
 
 ![IBM Carbon](https://img.shields.io/badge/Design_System-IBM_Carbon_v11-0f62fe?style=flat-square&logo=ibm&logoColor=white)
+![IBM Granite](https://img.shields.io/badge/IA_100%25_IBM-Granite_%2B_Guardian-161616?style=flat-square&logo=ibm&logoColor=4589ff)
 ![Derecho Venezolano](https://img.shields.io/badge/Jurisdicción-Derecho_Venezolano-262626?style=flat-square)
-![Cero Alucinación](https://img.shields.io/badge/Verificación-Anclaje_Normativo-42be65?style=flat-square)
+![Cero Alucinación](https://img.shields.io/badge/Control-Anclaje_Normativo-42be65?style=flat-square)
 
 </div>
 
@@ -19,13 +20,13 @@
 
 ---
 
-## ¿Qué trabajo realiza este Asistente Jurídico?
+## <img src="assets/carbon-icons/scales.svg" width="22" height="22" alt="Labor Jurídica" /> ¿Qué trabajo realiza este Asistente Jurídico?
 
 <table>
   <thead>
     <tr>
-      <th align="center" width="52">Icono</th>
-      <th align="left" width="240">Área de Trabajo</th>
+      <th align="center" width="56">Icono</th>
+      <th align="left" width="245">Área de Trabajo</th>
       <th align="left">Labor Jurídica que Ejecuta</th>
     </tr>
   </thead>
@@ -33,7 +34,7 @@
     <tr>
       <td align="center"><img src="assets/carbon-icons/search.svg" width="24" height="24" alt="Búsqueda Normativa" /></td>
       <td><strong>Investigación Normativa Anclada a la Ley</strong></td>
-      <td>Responde consultas legales en español consultando directamente leyes, códigos, reglamentos y normativas venezolanas cargadas en su núcleo documental. Entrega el fundamento literal citando instrumento legal, número exacto de artículo, capítulo o título, página y Gaceta Oficial.</td>
+      <td>Responde consultas legales en español consultando directamente leyes, códigos, reglamentos y normativas venezolanas cargadas en su acervo cerrado. Entrega el fundamento literal citando instrumento legal, número exacto de artículo (incluyendo artículos coordinados), capítulo o título, página y Gaceta Oficial.</td>
     </tr>
     <tr>
       <td align="center"><img src="assets/carbon-icons/document.svg" width="24" height="24" alt="Dictámenes Preliminares" /></td>
@@ -43,40 +44,42 @@
     <tr>
       <td align="center"><img src="assets/carbon-icons/time.svg" width="24" height="24" alt="Control de Vigencia" /></td>
       <td><strong>Control de Vigencia Temporal (<em>Ratione Temporis</em>)</strong></td>
-      <td>Distingue entre normativa <code>VIGENTE</code> y legislación <code>HISTÓRICA</code> o derogada, advirtiendo automáticamente cuando un fragmento contiene cláusulas de derogatoria, reforma parcial, nulidad o posible antinomia normativa.</td>
+      <td>Distingue entre normativa <code>VIGENTE</code> y legislación <code>HISTÓRICA</code> o derogada, advirtiendo automáticamente cuando un fragmento contiene cláusulas de derogatoria, reforma parcial, nulidad o posible antinomia normativa antes de su aplicación a un caso.</td>
     </tr>
     <tr>
       <td align="center"><img src="assets/carbon-icons/security.svg" width="24" height="24" alt="Resguardo Ético y PII" /></td>
       <td><strong>Protección de Datos y Resguardo Ético-Forense</strong></td>
-      <td>Detecta y resguarda datos personales sensibles presentes en escritos venezolanos (Cédulas de Identidad <code>V-</code>/<code>E-</code>, números de <code>RIF</code>, teléfonos y correos electrónicos) y bloquea cualquier instrucción destinada a fabricar normas o alterar evidencia probatoria.</td>
+      <td>Detecta y resguarda datos personales sensibles presentes en escritos venezolanos (Cédulas de Identidad <code>V-</code>/<code>E-</code>, números de <code>RIF</code>, teléfonos y correos electrónicos) y bloquea cualquier instrucción destinada a fabricar normas, alterar evidencia o vulnerar la cadena de custodia.</td>
     </tr>
     <tr>
       <td align="center"><img src="assets/carbon-icons/folder.svg" width="24" height="24" alt="Expedientes y Trazabilidad" /></td>
-      <td><strong>Expedientes y Trazabilidad Auditable</strong></td>
-      <td>Organiza el estudio por cuadernos o expedientes jurídicos independientes con verificación de integridad documental, dejando constancia inalterable de cada consulta, fuente legal utilizada y dictamen preliminar emitido.</td>
+      <td><strong>Expedientes y Cadena de Custodia Auditable</strong></td>
+      <td>Organiza el estudio por cuadernos o expedientes jurídicos independientes con verificación de integridad documental, dejando constancia criptográfica inalterable de cada consulta, las fuentes legales consultadas y el dictamen preliminar emitido.</td>
     </tr>
     <tr>
       <td align="center"><img src="assets/carbon-icons/microphone.svg" width="24" height="24" alt="Consulta por Voz" /></td>
       <td><strong>Consulta Conversacional por Voz en Español</strong></td>
-      <td>Ofrece un modo de consulta hablada para formular preguntas legales con la voz y escuchar síntesis normativas claras y directas, proyectando en pantalla los artículos exactos que las sustentan.</td>
+      <td>Ofrece un modo de consulta hablada para formular preguntas legales con la voz y escuchar síntesis normativas claras y directas, proyectando simultáneamente en pantalla los artículos exactos que las sustentan.</td>
     </tr>
   </tbody>
 </table>
 
 ---
 
-## Verificación Anti-Alucinación y Abstención Obligatoria
+## <img src="assets/carbon-icons/watsonx-ai.svg" width="22" height="22" alt="Verificación Anti-Alucinación" /> Verificación Anti-Alucinación y Re-Anclaje Automático
 
-Cada respuesta es auditada de forma independiente antes de presentarse al profesional del Derecho para evitar citas falsas, artículos inexistentes o extrapolaciones fuera de la ley:
+Cada respuesta es auditada de forma independiente antes de mostrarse al profesional del Derecho para impedir citas falsas, artículos inexistentes o extrapolaciones fuera de la ley:
 
 ```mermaid
 flowchart LR
     Q["Consulta Jurídica<br/>(Escrita o por Voz)"] --> G["Filtro Ético y PII<br/>(Cédula / RIF / Integridad)"]
-    G --> B["Recuperación en Leyes<br/>Venezolanas Verificadas"]
+    G --> B["Búsqueda en Leyes<br/>Venezolanas Verificadas"]
     B -->|Sin respaldo en la ley| A["Abstención Explícita<br/>Obligatoria"]
     B -->|Evidencia encontrada| R["Redacción Normativa<br/>+ Silogismo Jurídico"]
     R --> V["Auditoría Independiente<br/>de Artículos y Vigencia"]
-    V --> S["Semáforo de Confiabilidad"]
+    V -->|Cita sin respaldo| F["Sustitución Automática<br/>por Evidencia Literal"]
+    V -->|Todo anclado| S["Semáforo de Confiabilidad"]
+    F --> S
 
     style Q fill:#262626,stroke:#4589ff,color:#f4f4f4
     style G fill:#262626,stroke:#4589ff,color:#f4f4f4
@@ -84,8 +87,12 @@ flowchart LR
     style A fill:#684e00,stroke:#f1c21b,color:#f4f4f4
     style R fill:#262626,stroke:#4589ff,color:#f4f4f4
     style V fill:#262626,stroke:#4589ff,color:#f4f4f4
+    style F fill:#161616,stroke:#4589ff,color:#f4f4f4
     style S fill:#0e6027,stroke:#42be65,color:#f4f4f4
 ```
+
+> [!NOTE]
+> **Re-Anclaje Preventivo ante Errores:** Si durante la auditoría se detecta un número de artículo, Gaceta Oficial o afirmación de vigencia que no conste literalmente en los textos recuperados, el asistente **bloquea esa redacción y la sustituye automáticamente** por la transcripción literal verificada de la norma.
 
 ### Semáforo de Confiabilidad Jurídica
 
