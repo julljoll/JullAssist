@@ -46,8 +46,8 @@ enum Commands {
     Serve {
         #[arg(long, default_value = "0.0.0.0")]
         host: String,
-        #[arg(long, env = "JULLASSIST_PORT", default_value_t = 8090)]
-        port: u16,
+        #[arg(long)]
+        port: Option<u16>,
     },
     /// Sincroniza el núcleo RAG/ de JullBrain y sella con SHA-256 la bóveda RAG/modelos_ia/
     Sync,
@@ -59,8 +59,8 @@ enum Commands {
     Healthcheck {
         #[arg(long, default_value = "127.0.0.1")]
         host: String,
-        #[arg(long, env = "JULLASSIST_PORT", default_value_t = 8090)]
-        port: u16,
+        #[arg(long)]
+        port: Option<u16>,
     },
 }
 
@@ -395,17 +395,20 @@ async fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
     let state = AppState::build(None, None);
 
+    let env_port = std::env::var("JULLASSIST_PORT")
+        .ok()
+        .and_then(|p| p.parse::<u16>().ok())
+        .unwrap_or(8090);
+
     match cli.command.unwrap_or(Commands::Serve {
         host: "0.0.0.0".to_string(),
-        port: std::env::var("JULLASSIST_PORT")
-            .ok()
-            .and_then(|p| p.parse().ok())
-            .unwrap_or(8090),
+        port: Some(env_port),
     }) {
         Commands::Serve { host, port } => {
+            let effective_port = port.unwrap_or(env_port);
             let indexed = state.rag_engine.ensure_corpus_loaded(false);
             tracing::info!("JullAssist v{} (Rust + 100% IBM) listo con {} fragmentos.", JULLASSIST_VERSION, indexed);
-            let addr: SocketAddr = format!("{}:{}", host, port).parse()?;
+            let addr: SocketAddr = format!("{}:{}", host, effective_port).parse()?;
             let listener = tokio::net::TcpListener::bind(addr).await?;
             tracing::info!("Portal IBM Carbon (Harvey + Alexa) escuchando en http://{}", addr);
             axum::serve(listener, build_router(state)).await?;
@@ -441,7 +444,8 @@ async fn main() -> anyhow::Result<()> {
             println!("{}", serde_json::to_string_pretty(&report)?);
         }
         Commands::Healthcheck { host, port } => {
-            let addr = format!("{}:{}", host, port);
+            let effective_port = port.unwrap_or(env_port);
+            let addr = format!("{}:{}", host, effective_port);
             let req = format!(
                 "GET /health HTTP/1.1\r\nHost: {}\r\nAccept: application/json\r\nConnection: close\r\n\r\n",
                 addr

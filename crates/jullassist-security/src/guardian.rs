@@ -45,8 +45,8 @@ fn pii_patterns() -> &'static [(&'static str, Regex)] {
     static RE: OnceLock<Vec<(&'static str, Regex)>> = OnceLock::new();
     RE.get_or_init(|| {
         vec![
-            ("CEDULA_VE", Regex::new(r"\b([VEJGvejg])[-\s]?(\d{1,2}\.?\d{3}\.?\d{3})\b").unwrap()),
-            ("RIF_VE", Regex::new(r"\b([VEJGvejg])[-\s]?(\d{8})[-\s]?(\d)\b").unwrap()),
+            ("RIF_VE", Regex::new(r"\b([VEJGCPvejgcp])[-\s]?(\d{8})[-\s]?(\d)\b").unwrap()),
+            ("CEDULA_VE", Regex::new(r"\b([VEve])[-\s]?(\d{1,2}\.?\d{3}\.?\d{3})\b").unwrap()),
             ("EMAIL", Regex::new(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b").unwrap()),
             ("TELEFONO_VE", Regex::new(r"\b(?:\+58|0)(?:2\d{2}|412|414|424|416|426)[-\s]?\d{7}\b").unwrap()),
         ]

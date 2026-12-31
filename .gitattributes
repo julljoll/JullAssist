@@ -1,10 +1,12 @@
 * text=auto eol=lf
 *.sh text eol=lf
-Containerfile text eol=lf
+Containerfile text eol=lf linguist-language=Dockerfile
 *.yml text eol=lf
 *.yaml text eol=lf
 *.toml text eol=lf
 *.rs text eol=lf
 *.json text eol=lf
-*.md text eol=lf
+*.md text eol=lf linguist-documentation=true
+.agents/** linguist-documentation=true
+Cargo.lock text eol=lf linguist-generated=true
 *.bat text eol=crlf
