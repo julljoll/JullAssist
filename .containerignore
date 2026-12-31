@@ -1,6 +1,7 @@
 target/
 .git/
 .agents/
+assets/
 logs/
 RAG/
 .env

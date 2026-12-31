@@ -8,5 +8,6 @@ Containerfile text eol=lf linguist-language=Dockerfile
 *.json text eol=lf
 *.md text eol=lf linguist-documentation=true
 .agents/** linguist-documentation=true
+assets/** linguist-documentation=true
 Cargo.lock text eol=lf linguist-generated=true
 *.bat text eol=crlf
