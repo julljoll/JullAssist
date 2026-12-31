@@ -72,7 +72,7 @@ impl HybridLegalRAGEngine {
             .unwrap_or_default();
 
         Self {
-            embedding_model: params.ibm_models.embedding_model,
+            embedding_model: params.ibm_models.ollama_embedding_tag,
             connector,
             ollama_host,
             http_client,

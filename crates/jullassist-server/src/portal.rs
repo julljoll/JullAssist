@@ -556,7 +556,11 @@ pub const PORTAL_CARBON_HTML: &str = r##"<!DOCTYPE html>
         ejecutarConsulta(true);
       };
       recognition.onerror = (ev) => {
-        trBox.textContent = `Error de micrófono: ${ev.error}`;
+        if (ev.error === 'network') {
+          trBox.textContent = 'Modo 100% Offline: Web Speech del navegador requiere red o IBM Granite Speech local. Usa el panel Harvey (la lectura hablada TTS sí funciona sin red).';
+        } else {
+          trBox.textContent = `Aviso de micrófono: ${ev.error}`;
+        }
       };
       recognition.onend = () => {
         isListening = false;

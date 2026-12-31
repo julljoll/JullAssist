@@ -137,7 +137,11 @@ impl IbmLegalAgent {
         OllamaStatus {
             ollama_online: online,
             ollama_host: self.ollama_host.clone(),
-            ibm_granite_llm_ready: low_models.iter().any(|m| m.contains("granite3")),
+            ibm_granite_llm_ready: low_models.iter().any(|m| {
+                (m.contains("granite3") || m.contains("granite4") || m.starts_with("granite:"))
+                    && !m.contains("guardian")
+                    && !m.contains("embedding")
+            }),
             ibm_granite_guardian_ready: low_models.iter().any(|m| m.contains("guardian")),
             ibm_granite_embedding_ready: low_models.iter().any(|m| m.contains("granite-embedding")),
             installed_models: installed,
@@ -146,6 +150,47 @@ impl IbmLegalAgent {
             configured_ibm_guardian: ibm.guardian_model.clone(),
             configured_ibm_speech: ibm.speech_asr_model.clone(),
         }
+    }
+
+    /// Selecciona automáticamente el modelo LLM IBM Granite disponible en Ollama local (100% Offline).
+    async fn resolve_local_ibm_llm_tag(&self) -> String {
+        let preferred = &self.params.ibm_models.ollama_llm_tag;
+        let status = self.check_ollama_models_status().await;
+        if !status.ollama_online || status.installed_models.is_empty() {
+            return preferred.clone();
+        }
+        if status.installed_models.iter().any(|m| m.eq_ignore_ascii_case(preferred)) {
+            return preferred.clone();
+        }
+        for m in &status.installed_models {
+            let low = m.to_lowercase();
+            if validate_ibm_model(m).is_ok()
+                && !low.contains("guardian")
+                && !low.contains("embedding")
+                && !low.contains("speech")
+            {
+                return m.clone();
+            }
+        }
+        preferred.clone()
+    }
+
+    /// Selecciona automáticamente el modelo IBM Granite Guardian disponible en Ollama local (100% Offline).
+    async fn resolve_local_ibm_guardian_tag(&self) -> String {
+        let preferred = &self.params.ibm_models.ollama_guardian_tag;
+        let status = self.check_ollama_models_status().await;
+        if !status.ollama_online || status.installed_models.is_empty() {
+            return preferred.clone();
+        }
+        if status.installed_models.iter().any(|m| m.eq_ignore_ascii_case(preferred)) {
+            return preferred.clone();
+        }
+        for m in &status.installed_models {
+            if validate_ibm_model(m).is_ok() && m.to_lowercase().contains("guardian") {
+                return m.clone();
+            }
+        }
+        preferred.clone()
     }
 
     async fn call_ollama_ibm(
@@ -194,8 +239,8 @@ impl IbmLegalAgent {
         claim_text: &str,
         source_chunk_text: &str,
     ) -> Option<bool> {
-        let tag = &self.params.ibm_models.ollama_guardian_tag;
-        validate_ibm_model(tag).ok()?;
+        let tag = self.resolve_local_ibm_guardian_tag().await;
+        validate_ibm_model(&tag).ok()?;
         let sys = "Eres IBM Granite Guardian 6D actuando como Juez Independiente Stanford RegLab. \
                    Evalúa si el FRAGMENTO FUENTE respalda la AFIRMACIÓN. Responde solo RESPALDADO o NO_RESPALDADO.";
         let usr = format!(
@@ -203,7 +248,7 @@ impl IbmLegalAgent {
             source_chunk_text.chars().take(1500).collect::<String>(),
             claim_text.chars().take(1500).collect::<String>()
         );
-        let ans = self.call_ollama_ibm(tag, sys, &usr, 0.0).await?;
+        let ans = self.call_ollama_ibm(&tag, sys, &usr, 0.0).await?;
         let up = ans.to_uppercase();
         if up.contains("NO_RESPALDADO") {
             Some(false)
@@ -474,8 +519,9 @@ impl IbmLegalAgent {
             context_block, effective_query
         );
 
+        let active_llm_tag = self.resolve_local_ibm_llm_tag().await;
         let llm_generated = self
-            .call_ollama_ibm(&ibm.ollama_llm_tag, &system_prompt, &user_prompt, ibm.temperature)
+            .call_ollama_ibm(&active_llm_tag, &system_prompt, &user_prompt, ibm.temperature)
             .await;
 
         let (det_markdown, mut voice_summary) = self.build_deterministic_synthesis(
@@ -503,7 +549,7 @@ impl IbmLegalAgent {
                     .collect::<Vec<_>>()
                     .join(" ");
             }
-            (gen_text, format!("IBM Granite 3.3 ({})", ibm.ollama_llm_tag))
+            (gen_text, format!("IBM Granite Local ({})", active_llm_tag))
         } else {
             (
                 det_markdown,

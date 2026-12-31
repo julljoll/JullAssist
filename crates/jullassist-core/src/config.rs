@@ -9,6 +9,8 @@ const IBM_MODEL_PREFIXES: &[&str] = &[
     "ibm-granite/",
     "ibm/granite",
     "granite3",
+    "granite4",
+    "granite:",
     "granite-embedding",
     "granite-guardian",
     "granite-docling",
@@ -47,6 +49,8 @@ pub struct IbmModelsConfig {
     pub llm_model: String,
     pub ollama_llm_tag: String,
     pub embedding_model: String,
+    #[serde(default = "default_ollama_emb_tag")]
+    pub ollama_embedding_tag: String,
     pub embedding_dim: usize,
     pub reranker_model: String,
     pub guardian_enabled: bool,
@@ -71,6 +75,7 @@ impl Default for IbmModelsConfig {
             llm_model: "ibm-granite/granite-3.3-8b-instruct-GGUF".to_string(),
             ollama_llm_tag: "granite3.3:8b".to_string(),
             embedding_model: "ibm-granite/granite-embedding-311m-multilingual-r2".to_string(),
+            ollama_embedding_tag: default_ollama_emb_tag(),
             embedding_dim: 768,
             reranker_model: "ibm-granite/granite-embedding-reranker-english-r2".to_string(),
             guardian_enabled: true,
@@ -97,6 +102,10 @@ pub struct JullAssistConfig {
     pub min_article_chars: usize,
     #[serde(default)]
     pub modelos_ibm: IbmModelsConfig,
+}
+
+fn default_ollama_emb_tag() -> String {
+    "granite-embedding:278m".to_string()
 }
 
 fn default_version() -> String {

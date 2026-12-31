@@ -29,6 +29,7 @@
     "llm_model": "ibm-granite/granite-3.3-8b-instruct-GGUF",
     "ollama_llm_tag": "granite3.3:8b",
     "embedding_model": "ibm-granite/granite-embedding-311m-multilingual-r2",
+    "ollama_embedding_tag": "granite-embedding:278m",
     "embedding_dim": 768,
     "embedding_batch_size": 32,
     "embedding_device": "auto",

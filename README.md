@@ -1,85 +1,35 @@
-# ⚖️ JullAssist v2.0.0 — Asistente Jurídico RAG 100% IBM en Rust (Harvey + Alexa)
+# ⚖️ JullAssist — Asistente Jurídico Venezolano
 
-> **Fuente de Datos y Parámetros:** [`https://github.com/julljoll/JullBrain.git`](https://github.com/julljoll/JullBrain.git) (`../JullBrain/RAG`)
-> **Modelos IA 100% IBM:** `IBM Granite 3.3 8B Instruct` · `IBM Granite Embedding R2 (768d)` · `IBM Granite Reranker R2` · `IBM Granite Guardian 3.2 (6D)` · `IBM Granite Speech 5.0 2B (ASR Español)`
-> **Sistema de Diseño UI/UX:** **IBM Carbon Design System v11** (`https://mcp.carbondesignsystem.com/mcp` + *Carbon for AI*)
-> **Entorno de Ejecución:** **100% Rust (`Cargo` Workspace, `#![forbid(unsafe_code)]`)** + **Podman Rootless (Windows 10/11 WSL2 & Kali Linux)**
+**JullAssist** es un asistente de inteligencia artificial jurídica especializado en el **ordenamiento legal de Venezuela**, diseñado para apoyar el trabajo diario de abogados, jueces, fiscales, defensores, consultores jurídicos y peritos forenses sobre un acervo normativo cerrado y verificado.
 
 ---
 
-## 1. Arquitectura General: JullBrain ➔ JullAssist Rust (100% IBM)
+## ¿Qué trabajo realiza este Asistente Jurídico?
 
-**JullAssist v2.0.0** es un binario nativo en **Rust** (sin código Python legado ni runtime Node.js) que se ejecuta endurecido en **Podman Rootless** (`userns_mode: keep-id`, `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, puertos en `127.0.0.1`), ofreciendo:
+### 1. Investigación y Consulta Normativa Venezolana Anclada a la Ley
+Responde preguntas jurídicas en español consultando directamente las leyes, códigos, reglamentos y normativas venezolanas cargadas en su núcleo documental. Cada respuesta entrega el fundamento literal citando el instrumento legal, el número exacto de artículo, el capítulo o título, la página y la Gaceta Oficial correspondiente.
 
-- **Estudio Harvey:** Análisis jurídico profundo, silogismos, control de vigencia (`VIGENTE` vs `HISTORICO`), expedientes firmados con `SHA-256` y sello `BORRADOR — Res. CNJ n.° 332/2020`.
-- **Alexa Jurídica (Voz en Español):** Consultas habladas en español venezolano (`IBM Granite Speech` + Web Speech `es-VE`) con verificación anti-alucinación antes de responder por voz.
-- **Healthcheck Nativo en Rust:** Subcomando `jullassist healthcheck` (cero `curl` o `git` en la imagen final).
+### 2. Elaboración de Dictámenes Preliminares y Silogismo Jurídico
+Estructura análisis jurídicos profundos organizados en:
+- **Fundamentación normativa principal** con transcripción literal de la norma aplicable.
+- **Disposiciones concordantes** dentro del mismo cuerpo legal o en leyes conexas por materia (constitucional, penal, procesal, civil, mercantil, laboral, administrativa, tributaria e informática).
+- **Construcción del silogismo jurídico** (premisa mayor normativa, subsunción documental y conclusión fundamentada).
+- **Sello preventivo de revisión humana** (*BORRADOR — Requiere validación humana explícita*) cuando se utiliza para preparar proyectos de decisión o borradores de dictamen, respetando que el asistente acelera el estudio legal pero nunca sustituye el criterio del profesional del Derecho.
 
----
+### 3. Control de Vigencia Temporal (*Ratione Temporis*) y Alertas de Reforma
+Distingue si las normas consultadas se encuentran vigentes o pertenecen a legislación histórica o derogada, y advierte automáticamente cuando un artículo contiene cláusulas de derogatoria, reforma parcial, nulidad o posible contradicción normativa que deban verificarse antes de su aplicación a un caso concreto.
 
-## 2. Estructura del Workspace Rust
+### 4. Verificación Anti-Alucinación y Abstención Jurídica Obligatoria
+Audita de forma independiente cada respuesta antes de entregarla para impedir errores en la citación de leyes:
+- Comprueba que todo artículo, número de Gaceta Oficial y fragmento citado exista realmente en los textos legales recuperados y respalde lo afirmado.
+- Clasifica visualmente cada consulta mediante un semáforo de confiabilidad jurídica (**Verde**: citas cien por ciento respaldadas en la ley; **Ámbar**: abstención preventiva o presencia de normativa histórica; **Rojo**: cita sin respaldo documental o consulta bloqueada).
+- Si la respuesta a una pregunta no consta en los documentos legales disponibles, **se abstiene explícitamente de opinar** en lugar de suponer, extrapolar o inventar artículos o jurisprudencia.
 
-```text
-JullAssist/
-├── Cargo.toml                        Workspace Rust (LTO + Release, edition 2024)
-├── Cargo.lock                        Dependencias reproducibles para Podman
-├── .gitattributes                    LF para Linux/Kali/Containerfile, CRLF solo para .bat
-├── .containerignore                  Contexto ultraligero de build para Podman WSL2/Linux
-├── .agents/skills/carbon-builder/    Skill oficial IBM Carbon MCP
-├── assistant_config.json             Parámetros 100% IBM sincronizados con JullBrain
-├── crates/
-│   ├── jullassist-core/              Tipos de dominio, validate_ibm_model() y validación de temperatura [0.0, 0.1]
-│   ├── jullassist-connector/         Conector paralelo (rayon) para JullBrain RAG/ (Markdown + DocMeta JSON)
-│   ├── jullassist-security/          IBM Granite Guardian 6D, PII Venezuela, citas 1-9.999 y cadena HMAC-SHA256
-│   ├── jullassist-rag/               Motor Híbrido (Okapi BM25 ES + Coseno 768d + RRF k=60 + Notebooks SHA-256)
-│   ├── jullassist-agent/             Agente Jurídico 100% IBM (Granite 3.3 + Guardian Judge + Granite Speech ASR)
-│   └── jullassist-server/            API REST/SSE Axum Zero-Trust + Healthcheck nativo + Portal IBM Carbon
-├── Containerfile                     3 etapas: builder (cache capas) | tester (QA) | runtime (UID 1000 / GID 0)
-├── podman-compose.yml                Orquestación Rootless endurecida (127.0.0.1:8090 / 127.0.0.1:11434)
-├── bootstrap_podman_models.sh        Aprovisionamiento exclusivo de modelos IBM Granite en Podman
-├── orquestador_JullAssist.sh         Orquestador Podman Rootless para Kali Linux / Linux
-└── orquestador_JullAssist.bat        Orquestador Podman Rootless para Windows 10/11
-```
+### 5. Protección de Datos Personales y Resguardo Ético-Forense
+Identifica y protege datos personales sensibles propios de escritos y consultas venezolanas —como Cédulas de Identidad (`V-` / `E-`), números de `RIF`, teléfonos y correos electrónicos— antes de procesarlos, y rechaza cualquier instrucción orientada a fabricar normas, alterar evidencia o vulnerar la integridad probatoria.
 
----
+### 6. Organización de Expedientes y Trazabilidad Auditable
+Permite organizar el trabajo por cuadernos o expedientes jurídicos independientes con verificación de integridad documental, dejando constancia auditable e inalterable de cada consulta, fuente normativa empleada y dictamen emitido para garantizar trazabilidad profesional y forense.
 
-## 3. Despliegue en Kali Linux (Podman Rootless)
-
-### Prerrequisitos
-```bash
-sudo apt update && sudo apt install -y podman podman-compose uidmap passt slirp4netns fuse-overlayfs
-sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER"
-podman system migrate
-```
-
-### Arranque (siempre sin `sudo`)
-```bash
-chmod +x orquestador_JullAssist.sh bootstrap_podman_models.sh
-./orquestador_JullAssist.sh --up       # Construye y levanta en http://127.0.0.1:8090
-./orquestador_JullAssist.sh --models   # Descarga modelos 100% IBM Granite en Ollama
-./orquestador_JullAssist.sh --test     # Ejecuta cargo test --workspace aislado en Podman
-./orquestador_JullAssist.sh --sync     # Sincroniza y sella RAG/modelos_ia con SHA-256
-./orquestador_JullAssist.sh --audit    # Verifica integridad HMAC-SHA256
-./orquestador_JullAssist.sh --down     # Detiene el enclave
-```
-
----
-
-## 4. Despliegue en Windows 10/11 (Podman Machine WSL2)
-
-### Prerrequisitos
-```powershell
-winget install RedHat.Podman
-podman machine init
-podman machine start
-```
-
-### Arranque
-Ejecuta [`orquestador_JullAssist.bat`](file:///c:/VS%20CODE/CODIGO/JullAssist/orquestador_JullAssist.bat) (arranca automáticamente `podman machine` si está detenida y permite ejecutar la suite QA Rust en Podman sin necesidad de instalar Visual Studio C++ Build Tools en Windows).
-
----
-
-## 5. Solución Rápida de Problemas
-- **Error `subuid` / `subgid` en Kali Linux:** Ejecuta `sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER" && podman system migrate`.
-- **Puertos ocupados:** Ajusta `JULLASSIST_PORT` u `OLLAMA_PORT` en tu archivo `.env` (copia de `.env.example`). Por seguridad, `JULLASSIST_BIND_IP` queda fijado en `127.0.0.1`.
-- **Modo Air-Gapped / Sin Internet:** Una vez descargados los modelos IBM en `../JullBrain/RAG/modelos_ia/ollama`, el enclave funciona 100% offline con cero telemetría.
+### 7. Consulta Conversacional por Voz en Español
+Además del estudio escrito de análisis profundo, ofrece un modo de consulta hablada en español que permite formular preguntas legales con la voz y escuchar síntesis normativas claras y directas mientras se muestran en pantalla los artículos exactos que las sustentan.
