@@ -151,13 +151,17 @@ if not exist ".\.env" (
     )
 )
 if not exist ".\logs" mkdir ".\logs"
-if exist "..\JullBrain\RAG" (
+if exist ".\RAG\normativas_chunks" (
+    set "JULLBRAIN_RAG_HOST_PATH=./RAG"
+    if not exist ".\RAG\modelos_ia\ollama" mkdir ".\RAG\modelos_ia\ollama"
+    echo  - [OK] Corpus RAG local detectado en .\RAG
+) else if exist "..\JullBrain\RAG" (
     set "JULLBRAIN_RAG_HOST_PATH=../JullBrain/RAG"
     if not exist "..\JullBrain\RAG\modelos_ia\ollama" mkdir "..\JullBrain\RAG\modelos_ia\ollama"
     echo  - [OK] Nucleo JullBrain detectado en ..\JullBrain\RAG
 ) else (
     set "JULLBRAIN_RAG_HOST_PATH=./RAG"
-    for %%D in ("datos_brutos" "Informacion_docling_rag" "normativas_chunks" "modelos_ia\ollama" "notebooks_db") do (
+    for %%D in ("datos_brutos" "Informacion_docling_rag" "normativas_chunks" "modelos_ia\ollama" "notebooks_db" "dictamenes_preliminares") do (
         if not exist ".\RAG\%%~D" mkdir ".\RAG\%%~D"
     )
     echo  - [AUTO-CONFIG] Estructura local .\RAG creada y configurada.

@@ -8,25 +8,90 @@ use std::time::Duration;
 
 fn non_word_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"[^\w\sáéíóúÁÉÍÓÚñÑüÜ]").unwrap())
+    RE.get_or_init(|| Regex::new(r"[^\w\sñ]").unwrap())
 }
 
-fn req_art_re() -> &'static Regex {
+fn thousand_dot_re() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?i)art(?:[ií]culo|\.)?\s*(\d+)").unwrap())
+    RE.get_or_init(|| Regex::new(r"\b(\d{1,2})\.(\d{3})\b").unwrap())
 }
 
+fn req_art_block_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(
+            r"(?i)\bart(?:[ií]culos?|s?\.)\s*(?:n[°º\.]\s*)?(\d{1,2}\.\d{3}|\d{1,4})(?:\s*[°º\.])?((?:\s*(?:,|y|e)\s*(?:\d{1,2}\.\d{3}|\d{1,4})(?:\s*[°º\.])?)*)",
+        )
+        .unwrap()
+    })
+}
+
+fn art_digits_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"(\d{1,2}\.\d{3}|\d{1,4})").unwrap())
+}
+
+const SPANISH_STOPWORDS: &[&str] = &[
+    "el", "la", "los", "las", "un", "una", "unos", "unas", "de", "del", "al", "a", "en", "por",
+    "para", "con", "sin", "sobre", "entre", "hacia", "hasta", "desde", "que", "cual", "cuales",
+    "como", "cuando", "donde", "quien", "quienes", "es", "son", "sea", "ser", "era", "fue", "sido",
+    "esta", "este", "esto", "estos", "estas", "ese", "esa", "esos", "esas", "aquel", "aquella",
+    "su", "sus", "mi", "tu", "se", "lo", "le", "les", "me", "te", "nos", "y", "e", "o", "u", "ni",
+    "pero", "sino", "si", "no", "mas", "muy", "todo", "toda", "todos", "todas", "otro", "otra",
+    "otros", "otras", "mismo", "misma", "tal", "tales", "cada", "algun", "alguna", "algunos",
+    "algunas", "ningun", "ninguna",
+];
+
+const QUERY_FRAMING_TERMS: &[&str] = &[
+    "articulo", "articulos", "art", "arts", "ley", "leyes", "codigo", "codigos", "decreto",
+    "reglamento", "norma", "normas", "normativa", "establece", "establecida", "establecido",
+    "dispone", "dispuesto", "dice", "decia", "segun", "especifica", "senala", "indica", "regula",
+    "consta", "respecto", "acerca",
+];
+
+fn normalize_accents_es(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            'á' | 'Á' | 'à' | 'À' | 'â' | 'Â' => 'a',
+            'é' | 'É' | 'è' | 'È' | 'ê' | 'Ê' => 'e',
+            'í' | 'Í' | 'ì' | 'Ì' | 'î' | 'Î' => 'i',
+            'ó' | 'Ó' | 'ò' | 'Ò' | 'ô' | 'Ô' => 'o',
+            'ú' | 'Ú' | 'ù' | 'Ù' | 'û' | 'Û' | 'ü' | 'Ü' => 'u',
+            'Ñ' => 'ñ',
+            other => other,
+        })
+        .collect()
+}
+
+/// Tokenizador jurídico español (adaptado de JullBrain): colapsa miles (`1.000` -> `1000`),
+/// normaliza tildes preservando la `ñ` y conserva dígitos de artículos y gacetas.
 pub fn tokenize_es(text: &str) -> Vec<String> {
     if text.is_empty() {
         return Vec::new();
     }
-    let lowered = text.to_lowercase();
-    let clean = non_word_re().replace_all(&lowered, " ");
+    let collapsed = thousand_dot_re().replace_all(text, "$1$2");
+    let norm = normalize_accents_es(&collapsed.to_lowercase());
+    let clean = non_word_re().replace_all(&norm, " ");
     clean
         .split_whitespace()
         .filter(|t| t.chars().count() > 1 || t.chars().all(|c| c.is_ascii_digit()))
         .map(String::from)
         .collect()
+}
+
+fn extract_query_article_nums(query: &str) -> Vec<String> {
+    let mut nums = HashSet::new();
+    for caps in req_art_block_re().captures_iter(query) {
+        if let Some(first) = caps.get(1) {
+            nums.insert(first.as_str().replace('.', ""));
+        }
+        if let Some(tail) = caps.get(2) {
+            for m in art_digits_re().find_iter(tail.as_str()) {
+                nums.insert(m.as_str().replace('.', ""));
+            }
+        }
+    }
+    nums.into_iter().collect()
 }
 
 struct CorpusIndex {
@@ -164,10 +229,22 @@ impl HybridLegalRAGEngine {
         if guard.chunks.is_empty() {
             return Vec::new();
         }
-        let query_tokens = tokenize_es(query);
-        if query_tokens.is_empty() {
+        let raw_tokens = tokenize_es(query);
+        if raw_tokens.is_empty() {
             return Vec::new();
         }
+        let filtered_tokens: Vec<String> = raw_tokens
+            .iter()
+            .filter(|t| {
+                !SPANISH_STOPWORDS.contains(&t.as_str()) && !QUERY_FRAMING_TERMS.contains(&t.as_str())
+            })
+            .cloned()
+            .collect();
+        let query_tokens = if filtered_tokens.is_empty() {
+            raw_tokens
+        } else {
+            filtered_tokens
+        };
 
         let n_docs = guard.chunks.len() as f64;
         let k1 = 1.5_f64;
@@ -176,10 +253,7 @@ impl HybridLegalRAGEngine {
             .map(|s| s.trim().to_lowercase())
             .filter(|s| !s.is_empty() && s != "todas");
 
-        let requested_art = req_art_re()
-            .captures(query)
-            .and_then(|c| c.get(1))
-            .map(|m| m.as_str().to_string());
+        let requested_arts = extract_query_article_nums(query);
 
         let mut scored: Vec<(usize, f64)> = Vec::new();
         for (idx, chunk) in guard.chunks.iter().enumerate() {
@@ -210,17 +284,21 @@ impl HybridLegalRAGEngine {
             }
 
             let art_low = chunk.article.to_lowercase();
-            if let Some(ref req_num) = requested_art {
-                if chunk.article_number.is_some_and(|n| n.to_string() == *req_num)
-                    || art_low.split_whitespace().any(|w| w.trim_matches(|c: char| !c.is_ascii_digit()) == req_num)
-                {
+            if !requested_arts.is_empty() {
+                let art_hit = requested_arts.iter().any(|req_num| {
+                    chunk.article_number.is_some_and(|n| n.to_string() == *req_num)
+                        || art_low
+                            .split_whitespace()
+                            .any(|w| w.trim_matches(|c: char| !c.is_ascii_digit()) == req_num)
+                });
+                if art_hit {
                     score += 4.5;
                 }
             } else if query_tokens.iter().any(|qt| art_low.contains(qt)) {
                 score += 1.5;
             }
 
-            let doc_title = format!("{} {}", chunk.nombre_oficial, chunk.document_id).to_lowercase();
+            let doc_title = normalize_accents_es(&format!("{} {}", chunk.nombre_oficial, chunk.document_id).to_lowercase());
             let title_hits = query_tokens
                 .iter()
                 .filter(|qt| qt.chars().count() > 3 && doc_title.contains(qt.as_str()))

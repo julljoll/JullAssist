@@ -59,6 +59,7 @@ pub struct LegalQueryResponse {
     pub normative_contradictions: Vec<Value>,
     pub stanford_verification: Option<StanfordVerification>,
     pub citations: Vec<CitationRecord>,
+    pub chain_of_custody: Value,
     pub parameters_jullbrain: Value,
     pub models_used: Value,
     pub audit_hmac_sha256: String,
@@ -408,6 +409,7 @@ impl IbmLegalAgent {
                 normative_contradictions: vec![],
                 stanford_verification: None,
                 citations: vec![],
+                chain_of_custody: json!({}),
                 parameters_jullbrain: json!({}),
                 models_used: json!({
                     "ibm_guardian": ibm.guardian_model,
@@ -465,6 +467,14 @@ impl IbmLegalAgent {
                     verifier_engine: "IBM Granite Guardian 6D".to_string(),
                 }),
                 citations: vec![],
+                chain_of_custody: json!({
+                    "timestamp_utc": Utc::now().to_rfc3339(),
+                    "standard": "ISO/IEC-27037:2012 + ISO/IEC-27042:2015 + ISO/IEC-42001 + NIST-AI-RMF",
+                    "query_sha256": hex::encode(Sha256::digest(effective_query.as_bytes())),
+                    "response_sha256": hex::encode(Sha256::digest(ABSTENTION_MESSAGE.as_bytes())),
+                    "inference_mode": "abstention_mandatory",
+                    "audit_hmac_sha256": entry.hmac_sha256
+                }),
                 parameters_jullbrain: json!({ "temperature": ibm.temperature, "seed": ibm.fixed_seed }),
                 models_used: json!({
                     "ibm_generator": ibm.llm_model,
@@ -531,7 +541,7 @@ impl IbmLegalAgent {
             req.is_draft_decision,
         );
 
-        let (final_response, inference_runtime) = if let Some(mut gen_text) = llm_generated
+        let (mut final_response, mut inference_runtime) = if let Some(mut gen_text) = llm_generated
             && gen_text.chars().count() > 40
         {
             if req.is_draft_decision && !gen_text.contains(WATERMARK_BORRADOR) {
@@ -552,7 +562,7 @@ impl IbmLegalAgent {
             (gen_text, format!("IBM Granite Local ({})", active_llm_tag))
         } else {
             (
-                det_markdown,
+                det_markdown.clone(),
                 "Síntesis Determinista JullBrain + Verificador IBM Granite Guardian 6D".to_string(),
             )
         };
@@ -562,7 +572,7 @@ impl IbmLegalAgent {
             .verify_with_granite_guardian_neural(&final_response, &context_chunks[0].content)
             .await;
 
-        let stanford_check = self.guardrail.verify_stanford_reglab_citations(
+        let mut stanford_check = self.guardrail.verify_stanford_reglab_citations(
             &final_response,
             &context_chunks,
             Some(|resp: &str, src: &str| {
@@ -580,6 +590,21 @@ impl IbmLegalAgent {
                 overlap >= 2
             }),
         );
+
+        // Principio No Negociable #3 de JullBrain (guardian_regrounded_fallback):
+        // Si el LLM alucina un artículo o Gaceta inexistente, degradar a síntesis literal anclada.
+        if !stanford_check.grounded && inference_runtime.starts_with("IBM Granite Local") {
+            final_response = format!(
+                "⚠️ **[IBM Granite Guardian] Se bloqueó una cita no verificada del LLM y se sustituyó por evidencia literal anclada:**\n\n{}",
+                det_markdown
+            );
+            inference_runtime = "guardian_regrounded_fallback".to_string();
+            stanford_check = self.guardrail.verify_stanford_reglab_citations::<fn(&str, &str) -> bool>(
+                &final_response,
+                &context_chunks,
+                None,
+            );
+        }
 
         let contradictions = self.detect_normative_contradictions(&context_scored);
 
@@ -621,6 +646,23 @@ impl IbmLegalAgent {
             .collect();
 
         let resp_sha = hex::encode(Sha256::digest(final_response.as_bytes()));
+        let sources_list: Vec<Value> = citations
+            .iter()
+            .map(|c| {
+                json!({
+                    "documento": c.documento,
+                    "articulo": c.articulo,
+                    "rama_derecho": c.rama_derecho,
+                    "estado_vigencia": c.estado_vigencia,
+                    "hash_pdf_sha256": c.hash_pdf_sha256,
+                    "chunk_sha256": c.chunk_sha256
+                })
+            })
+            .collect();
+        let sources_bundle_sha = hex::encode(Sha256::digest(
+            serde_json::to_string(&sources_list).unwrap_or_default().as_bytes(),
+        ));
+        let query_sha = hex::encode(Sha256::digest(effective_query.as_bytes()));
         let entry = self.audit_logger.log_event(
             "QUERY_IBM_LEGAL_RAG",
             &req.user_id,
@@ -641,6 +683,21 @@ impl IbmLegalAgent {
             }),
         );
 
+        let chain_of_custody = json!({
+            "timestamp_utc": Utc::now().to_rfc3339(),
+            "standard": "ISO/IEC-27037:2012 + ISO/IEC-27042:2015 + ISO/IEC-42001 + NIST-AI-RMF",
+            "query_sha256": query_sha,
+            "response_sha256": resp_sha,
+            "model_used": ibm.llm_model,
+            "inference_mode": inference_runtime,
+            "sources_sha256": sources_list,
+            "sources_bundle_sha256": sources_bundle_sha,
+            "audit_event_id": entry.event_id,
+            "audit_hmac_sha256": entry.hmac_sha256,
+            "audit_prev_hash": entry.prev_hash,
+            "disclaimer": WATERMARK_BORRADOR
+        });
+
         LegalQueryResponse {
             status: "success".to_string(),
             guardian_safe: true,
@@ -660,6 +717,7 @@ impl IbmLegalAgent {
             normative_contradictions: contradictions,
             stanford_verification: Some(stanford_check),
             citations,
+            chain_of_custody,
             parameters_jullbrain: json!({
                 "temperature": ibm.temperature,
                 "top_p": ibm.top_p,

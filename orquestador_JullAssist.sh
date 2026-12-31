@@ -58,6 +58,8 @@ prepare_directories_and_env() {
   mkdir -p "${SCRIPT_DIR}/logs"
   if [ -n "${JULLBRAIN_RAG_HOST_PATH:-}" ]; then
     RAG_PATH="${JULLBRAIN_RAG_HOST_PATH}"
+  elif [ -d "${SCRIPT_DIR}/RAG/normativas_chunks" ] && [ "$(ls -A "${SCRIPT_DIR}/RAG/normativas_chunks" 2>/dev/null)" ]; then
+    RAG_PATH="./RAG"
   elif [ -d "${SCRIPT_DIR}/../JullBrain/RAG" ]; then
     RAG_PATH="../JullBrain/RAG"
   else
